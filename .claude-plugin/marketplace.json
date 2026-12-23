@@ -1,0 +1,14 @@
+{
+  "name": "beyond-karousel",
+  "description": "Karousely na Instagram z hotového textu a fotek",
+  "owner": {
+    "name": "Beyond"
+  },
+  "plugins": [
+    {
+      "name": "beyond-karousel",
+      "source": "./plugins/beyond-karousel",
+      "description": "Z textu a fotek udělá hotový karousel na Instagram: Můj příběh, případovka, podcast"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+/* Vzhled slidů. Rozměry a rozložení počítá engine.js, tady je jen písmo, barvy a drobnosti. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#2a2a2a;-webkit-font-smoothing:antialiased}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-size:var(--fs,38px)}
+.slide img{display:block;width:100%;height:100%;object-fit:cover}
+.slide p{white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty}
+.slide.uvod p,.slide .nadpis,.s-film p{text-wrap:balance}
+.slide b{font-weight:700}
+.obal{position:absolute;left:92px;right:92px}
+.foto{position:relative;overflow:hidden}
+.podklad{position:absolute;inset:0;display:grid}
+.zavoj{position:absolute;inset:0}
+
+/* pozadí */
+.slide{--bg:#0b0c0c;--ink:#fff;--tlum:rgba(255,255,255,.12)}
+.slide.bg-bila{--bg:#fff;--ink:#0c0c0c;--tlum:rgba(0,0,0,.09)}
+.slide.bg-papir{--bg:#f3efe7;--ink:#141311;--tlum:rgba(0,0,0,.09)}
+
+/* deník: tučná Helvetica, fotky rozházené v textu */
+.s-denik{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-.028em;line-height:1.17}
+.s-denik p+p{margin-top:1.05em}
+.s-denik .mensi{font-size:.64em;letter-spacing:-.012em;line-height:1.25}
+.s-denik.uvod .mensi{font-style:italic;font-weight:400;font-size:.5em}
+
+/* kronika: obyčejná Helvetica, velké fotky do cik cak */
+.s-kronika{--bg:#121212;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.002em;line-height:1.24}
+.s-kronika p+p{margin-top:1em}
+.s-kronika .mensi{font-size:.78em}
+.s-kronika.uvod p{font-weight:400}
+.s-kronika.uvod .mensi{font-style:italic;font-size:.62em}
+.s-kronika .rok{display:table;background:#2b2b2a;color:#e9e6dc;font-weight:700;font-size:1.32em;letter-spacing:.2em;line-height:1;padding:.32em .3em .3em .5em;border-radius:.34em}
+.s-kronika.bg-bila .rok,.s-kronika.bg-papir .rok{background:var(--tlum);color:var(--ink)}
+.s-kronika .rok+p{margin-top:.45em}
+
+/* album: jedna ostrá fotka, nadpis a pod ním text */
+.s-album{--bg:#0a0a0a;font-family:system-ui,"Helvetica Neue",Arial,sans-serif;font-weight:400;line-height:1.44}
+.s-album:not(.bg-bila):not(.bg-papir){--ink:#f3f1ec}
+.s-album p+p{margin-top:.72em}
+.s-album .nadpis{font-weight:700;font-size:1.36em;line-height:1.22;letter-spacing:-.018em}
+.s-album .nadpis+p{margin-top:.8em}
+.s-album .mensi{font-size:.8em;opacity:.8}
+
+/* rukopis: psané rukou přes ztmavenou fotku */
+.s-rukopis{font-family:"Noteworthy","Bradley Hand","Comic Sans MS",cursive;font-weight:300;line-height:1.3;letter-spacing:.004em;-webkit-text-stroke:.018em currentColor}
+.s-rukopis p+p{margin-top:.72em}
+.s-rukopis .nadpis{font-size:1.5em;text-align:center;line-height:1.15}
+.s-rukopis .nadpis+p{margin-top:.9em}
+.s-rukopis .mensi{font-size:.74em}
+.s-rukopis.uvod{font-weight:700;-webkit-text-stroke:0;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.s-rukopis b{font-weight:700;-webkit-text-stroke:0}
+
+/* fotka: fotka přes celý slide, text dole */
+.s-fotka{font-family:system-ui,"Helvetica Neue",Arial,sans-serif;font-weight:500;line-height:1.38}
+.s-fotka p+p{margin-top:.6em}
+.s-fotka .nadpis{font-weight:800;font-size:1.72em;line-height:1.12;letter-spacing:-.026em}
+.s-fotka .nadpis+p{margin-top:.62em}
+.s-fotka .mensi{font-size:.86em}
+
+/* film: fotka jako okénko, pod ní pár slov na střed */
+.s-film{--bg:#000;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;line-height:1.3;text-align:center}
+.s-film p+p{margin-top:.55em}
+.s-film.uvod{font-weight:400}
+.s-film .rok{font-weight:700;font-size:1.6em;line-height:1.05}
+.s-film .mensi{font-size:.8em;opacity:.8}
+
+/* podcast: dva záběry pod sebou, na každém jeden titulek */
+.s-podcast{background:#000;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-.022em;line-height:1.16;text-align:center}
+.s-podcast .zaber{position:absolute;left:0;right:0;overflow:hidden}
+.s-podcast .zaber .zavoj{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%)}
+.s-podcast .titulek{position:absolute;left:70px;right:70px;bottom:44px;text-shadow:0 2px 14px rgba(0,0,0,.55);text-wrap:balance}
+
+/* případovka: černá, bílá a jedna barva */
+.s-pripadovka{--bg:#fff;--ink:#000;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.045em}
+.s-pripadovka.bg-cerna{--bg:#000;--ink:#fff}
+.s-pripadovka .bloky{position:absolute;left:88px;right:88px;top:84px;bottom:88px;display:flex;flex-direction:column}
+.s-pripadovka .akc{color:var(--akcent)}
+.s-pripadovka .zahlavi{display:flex;justify-content:space-between;font-size:28px;font-weight:700;margin-bottom:44px;letter-spacing:-.03em}
+.b{margin-top:calc(40px*var(--k,1));flex-shrink:0}
+.b:first-child,.zahlavi+.b{margin-top:0}
+.b-cislo{font-weight:700;font-size:calc(190px*var(--k,1));line-height:.8;color:var(--akcent)}
+.b-ramecek{border:4px solid var(--ink);border-radius:28px;padding:calc(30px*var(--k,1)) 36px;font-size:calc(42px*var(--k,1));line-height:1.14;font-weight:500;letter-spacing:-.03em}
+.b-nadpis{font-weight:700;font-size:calc(92px*var(--k,1));line-height:.95;text-wrap:balance}
+.b-obri{font-weight:700;font-size:calc(150px*var(--k,1));line-height:.9}
+.b-text{font-size:calc(42px*var(--k,1));line-height:1.2;letter-spacing:-.03em}
+.b-text+.b-text{margin-top:calc(22px*var(--k,1))}
+.b-seznam{list-style:none;border-top:2px solid var(--ink)}
+.b-seznam li{position:relative;font-size:calc(38px*var(--k,1));line-height:1.18;letter-spacing:-.03em;padding:calc(17px*var(--k,1)) 0 calc(17px*var(--k,1)) 46px;border-bottom:2px solid var(--ink)}
+.b-seznam li:before{content:"";position:absolute;left:4px;top:calc(17px*var(--k,1) + .52em);width:20px;height:5px;background:var(--akcent)}
+.b-cisla{display:flex;gap:20px;align-items:stretch}
+.b-cisla .c{flex:1 1 0;min-width:0;border-radius:28px;padding:calc(32px*var(--k,1)) 30px;background:var(--ink);color:var(--bg)}
+.b-cisla .c b{display:block;font-size:calc(84px*var(--k,1));line-height:1;white-space:nowrap}
+.b-cisla .c span{display:block;margin-top:12px;font-size:calc(35px*var(--k,1));line-height:1.12;font-weight:500;letter-spacing:-.03em}
+.b-cisla .c.z{background:var(--akcent);color:var(--naakc)}
+.b-cisla:has(.c:nth-of-type(3)):not(:has(.sip)) .c{flex:1 1 auto}
+.b-cisla .sip{align-self:center;font-size:64px;font-weight:700}
+.b-kroky{display:flex;flex-direction:column;gap:18px}
+.b-kroky .kr{display:flex;align-items:center;gap:24px;border:4px solid var(--ink);border-radius:24px;padding:calc(21px*var(--k,1)) 28px;font-weight:700;font-size:calc(40px*var(--k,1));line-height:1.08;position:relative}
+.b-kroky .kr+.kr:before{content:"";position:absolute;left:53px;top:-22px;height:18px;width:4px;background:var(--ink)}
+.b-kroky .kr i{font-style:normal;flex:none;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:26px;display:flex;align-items:center;justify-content:center;letter-spacing:-.03em}
+.b-kroky .kr.z{background:var(--akcent);border-color:var(--akcent);color:var(--naakc)}
+.b-osa{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding-left:104px}
+.b-osa:before{content:"";position:absolute;left:34px;top:24px;bottom:24px;width:6px;background:linear-gradient(var(--ink),var(--akcent))}
+.b-osa div{position:relative;font-weight:700;font-size:calc(60px*var(--k,1));line-height:1.02}
+.b-osa div i{font-style:normal;position:absolute;left:-104px;top:50%;transform:translateY(-50%);width:74px;height:74px;border-radius:50%;background:var(--bg);border:5px solid var(--akcent);font-size:30px;display:flex;align-items:center;justify-content:center;letter-spacing:-.04em}
+.b-stitky{display:flex;flex-wrap:wrap;gap:14px}
+.b-stitky span{font-size:calc(36px*var(--k,1));font-weight:700;padding:calc(15px*var(--k,1)) 28px;border-radius:100px;border:4px solid var(--ink)}
+.b-stitky span.z{background:var(--akcent);border-color:var(--akcent);color:var(--naakc)}
+.b-sloupce{display:flex;align-items:flex-end;gap:18px;height:calc(270px*var(--k,1))}
+.b-sloupce div{flex:1;border-radius:22px 22px 0 0;background:var(--ink);color:var(--bg);display:flex;align-items:flex-end;padding:24px 26px;font-weight:700;font-size:calc(58px*var(--k,1));line-height:1;white-space:nowrap}
+.b-sloupce div.z{background:var(--akcent);color:var(--naakc)}
+.b-pruhy{display:flex;flex-direction:column;gap:10px}
+.b-pruhy div{height:calc(60px*var(--k,1));border-radius:16px;background:var(--ink);color:var(--bg);display:flex;align-items:center;padding:0 28px;font-size:calc(36px*var(--k,1));font-weight:700;white-space:nowrap}
+.b-pruhy div.z{background:var(--akcent);color:var(--naakc)}
+.b-vyzva{background:var(--akcent);color:var(--naakc);border-radius:32px;padding:calc(48px*var(--k,1)) 52px;font-weight:700;font-size:calc(76px*var(--k,1));line-height:1.02}
+.b-citat{font-weight:500;font-size:calc(58px*var(--k,1));line-height:1.12}
+.b-foto{overflow:hidden}
+.b-foto.kraj{margin-left:-88px;margin-right:-88px}
+.b-foto.kraj:first-child{margin-top:-84px}
+.b.dole{margin-top:auto}
+.b-mezera{flex:1}
+
+/* stůl s náhledem */
+#stul{padding:32px;display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.karta{position:relative}
+.karta .okno{width:calc(1080px*var(--m));height:calc(1350px*var(--m));overflow:hidden;position:relative}
+.karta .okno>.slide{transform:scale(var(--m));transform-origin:0 0;position:absolute;left:0;top:0}
+.karta .popis{font:600 17px/1.3 system-ui,sans-serif;color:#eee;padding:9px 0 0;max-width:calc(1080px*var(--m))}
+.karta .popis em{font-style:normal;color:#ff8d6b}
+.karta.chyba .okno{outline:5px solid #ff5a2c}
+.skupina{width:100%;font:700 26px/1.2 system-ui,sans-serif;color:#fff;margin-top:6px}
+.skupina small{font-weight:400;font-size:19px;color:#bbb;margin-left:10px}
+.dvojice{display:flex;gap:10px}
+.fotokarta{width:236px;font:600 15px/1.25 ui-monospace,Menlo,monospace;color:#fff;overflow-wrap:anywhere}
+.fotokarta img{display:block;width:236px;height:200px;object-fit:contain;background:#1b1b1b}
+.fotokarta small{color:#aaa;font-weight:400}
+body.jeden{background:#000}
+body.jeden #stul{padding:0;display:block}
+#mereni{position:absolute;left:-5000px;top:0;visibility:hidden}
+#zprava{display:none}
