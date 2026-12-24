@@ -40,7 +40,7 @@ Pak přišla zima a já dala výpověď.
 
 ## Co je dobré vědět
 
-- **Text nikdo nepřepíše.** Na slidech bude přesně to, co pošleš, i s překlepy. Přečti si ho předem.
+- **Text ti nikdo nepřepíše.** Claude opraví jen překlepy a pravopis a ukáže ti seznam, co změnil. Slova a věty zůstanou tvoje. Když některou opravu nechceš, řekni a vrátí ji.
 - **Posílej originály fotek**, ne screenshoty. Fotky z iPhonu se převedou samy.
 - **Dlouhý text** se zmenší, aby se vešel. Když by byl moc drobný, Claude navrhne rozdělit slide na dva.
 - Instagram bere nejvýš 20 slidů.

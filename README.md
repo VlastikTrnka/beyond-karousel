@@ -1,6 +1,6 @@
 # beyond / karousel
 
-Plugin pro Claude Code, který z hotového textu a fotek vyrobí karousel na Instagram (PNG 1080×1350). Do textu nesahá, řeší jen vzhled.
+Plugin pro Claude Code, který z hotového textu a fotek vyrobí karousel na Instagram (PNG 1080×1350). Text nepřepisuje, jen v něm opraví překlepy a pravopis a ukáže seznam oprav.
 
 - **Můj příběh**: syrový, bez brandu, šest stylů: Deník, Kronika, Album, Rukopis, Fotka, Film
 - **Případovka klienta**: černobílá s jednou barvou, čísla, kroky, grafy
@@ -19,6 +19,6 @@ Návod pro klienty: [docs/navod-pro-klienty.md](docs/navod-pro-klienty.md)
 | `…/engine/engine.js` | skládá slidy, hledá největší písmo a rozložení, do kterého se text vejde |
 | `…/engine/styl.css` | písma, barvy a vzhled jednotlivých stylů |
 | `…/engine/karousel.sh` | příkazy: novy, fotky, styly, nahled, slide, hotovo |
-| `…/engine/kontrola.js` | porovná text na slidech se zadáním slovo od slova |
+| `…/engine/kontrola.js` | porovná text na slidech se zadáním slovo od slova (povolí jen opravy z `opravy.txt`) a hledá překlepy českým slovníkem z macOS |
 
 Karousely se ukládají do `~/Documents/karousely`.

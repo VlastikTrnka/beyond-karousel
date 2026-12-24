@@ -3,7 +3,7 @@
 #   karousel.sh novy <jmeno>                 založí ~/Documents/karousely/<jmeno> a vypíše cestu
 #   karousel.sh fotky <projekt> <co...>      přidá fotky ze souborů a složek (HEIC převede) a udělá přehled
 #   karousel.sh styly <projekt> [1,4]        vybrané slidy ve všech šesti stylech na jednom obrázku
-#   karousel.sh nahled <projekt>             zkontroluje text a místo, udělá obrázek všech slidů
+#   karousel.sh nahled <projekt>             zkontroluje text, pravopis a místo, udělá obrázek všech slidů
 #   karousel.sh slide <projekt> <cislo>      jeden slide v plné velikosti
 #   karousel.sh hotovo <projekt>             PNG 1080x1350 do složky hotovo
 set -u
