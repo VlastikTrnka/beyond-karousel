@@ -330,6 +330,17 @@ const CHYBI = { // co klient musí dodat, aby varianta dávala smysl
   cesta: () => (!K.cesta ? 'chce číslo na začátku a na konci' : !maNeco(s => (s.fotky || []).length) && 'chce fotky'), rozhovor: () => !maNeco(s => s.video) && 'chce nahraný rozhovor',
   predtim: () => !maNeco(s => vsechnyOdst(s).some(p => p.cas)) && 'chce, jak to bylo předtím a teď', popisky: () => !maNeco(s => (s.fotky || []).length) && 'chce fotky',
 };
+// na přehledu ukáže každá varianta slide, na kterém je vidět, v čem je dobrá; screenshoty jen tam, kam patří
+const SEUKAZKOU = ['ukazky', 'dukaz'];
+function nejlepsiSlide(st) {
+  const body = (s, i) => {
+    const U = seznamUkazek(s).length, F = seznamFotek(s).length, T = (s.text || []).map(p => typeof p === 'string' ? { t: p } : p), cas = T.some(p => p.cas === 'ted'), cislo = T.some(p => /\d/.test(p.t) && !p.stitek);
+    const b = { cisla: (s.bloky ? 6 : 0) + (cislo ? 2 : 0) - U * 3 - (s.video ? 2 : 0), ukazky: U ? 5 + (U > 1 ? 2 : 0) : F, dukaz: U ? 5 + (U === 1 ? 2 : 0) : 0, cesta: (F ? 4 : 0) + (s.stav != null ? 3 : 0) - U * 3, rozhovor: s.video ? 8 : -U * 3,
+      predtim: cas ? 8 : -U * 3, popisky: F * 4 - U * 3, poznamky: T.length * 2 - U * 4 - F - (s.bloky ? 4 : 0), vypraveni: (F ? 5 : 0) + T.length - U * 4 }[st];
+    return b - (cas && !['predtim', 'cisla'].includes(st) ? 3 : 0) - (s.video && st !== 'rozhovor' ? 3 : 0) - (i === K.slidy.length - 1 ? 2 : 0);
+  };
+  let n = -1, max = -1e9; K.slidy.forEach((s, i) => { if (i) { const b = body(s, i); if (b > max) { max = b; n = i; } } }); return n;
+}
 const seznamUkazek = s => (s.ukazky || []).map(u => typeof u === 'string' ? { f: u } : u).filter(u => u && u.f);
 const kruhZ = s => s.kruh ? (typeof s.kruh === 'string' ? { f: s.kruh } : s.kruh) : null;
 const klicVidea = v => (v.f + '@' + (v.od == null ? 0 : v.od)).replace(/[^\p{L}\p{N}._@-]/gu, '-');
@@ -491,8 +502,9 @@ function klient(slide, ix, styl) {
 
 /* ---------- sestavení ---------- */
 const chyby = [];
-function slozSlide(i, styl) {
-  const d = K.slidy[i], f = K.format || 'pribeh';
+function slozSlide(i, styl, prehled) {
+  let d = K.slidy[i]; const f = K.format || 'pribeh';
+  if (prehled) { d = { ...d }; if (!SEUKAZKOU.includes(styl)) delete d.ukazky; if (styl !== 'rozhovor') delete d.video; }
   if (d.video && !(f === 'pripadovka' && (styl || K.styl) === 'rozhovor')) chyby.push(`slide ${i + 1}: video umí jen příběh klienta ve variantě Rozhovor`);
   const r = f === 'podcast' ? podcast(d, i) : f === 'pripadovka' ? klient(d, i, styl || K.styl || 'cisla') : pribeh(d, i, styl || K.styl || 'denik');
   const fotky = [...r.s.querySelectorAll('.foto')].map(e => { const o = obrazky[e.dataset.f] || {}; return { f: e.dataset.f.replace(/^\u0000video\//, 'video '), chybi: !o.ok, zvetseni: o.ok ? +(Math.max(e.dataset.w / o.w, e.dataset.h / o.h) * e.dataset.z).toFixed(2) : 0 }; });
@@ -518,11 +530,11 @@ async function start() {
   await document.fonts.ready;
   if (Q.has('slide')) { document.body.classList.add('jeden'); if (Q.has('maska')) document.documentElement.classList.add('maska'); const r = slozSlide(+Q.get('slide') - 1); stul.appendChild(r.s); return; }
   if (Q.has('styly')) {
-    const vyber = (Q.get('slidy') || '1').split(',').map(x => +x - 1).filter(i => K.slidy[i]);
-    const kl = K.format === 'pripadovka', S = kl ? VARIANTY : STYLY, O = kl ? POPISY_V : POPISY;
+    const kl = K.format === 'pripadovka', auto = kl && Q.get('slidy') === 'auto', vyber = (auto ? '1' : Q.get('slidy') || '1').split(',').map(x => +x - 1).filter(i => K.slidy[i]);
+    const S = kl ? VARIANTY : STYLY, O = kl ? POPISY_V : POPISY;
     Object.keys(S).forEach((st, n) => {
       const ch = kl && CHYBI[st] && CHYBI[st](), d = el('div', 'karta'); d.appendChild(el('div', 'skupina', `${n + 1}. ${S[st]}<small>${ch ? `<em>${ch}</em>` : O[st]}</small>`)); const dv = el('div', 'dvojice'); dv.style.marginTop = '12px';
-      vyber.forEach(i => { const r = slozSlide(i, st); dv.appendChild(karta(r, .3, r.pretek ? '<em>text se sem nevejde</em>' : '')); }); d.appendChild(dv); stul.appendChild(d);
+      (auto ? [0, nejlepsiSlide(st)].filter(i => K.slidy[i]) : vyber).forEach(i => { const r = slozSlide(i, st, kl); dv.appendChild(karta(r, .3, r.pretek ? '<em>text se sem nevejde</em>' : '')); }); d.appendChild(dv); stul.appendChild(d);
     });
     return;
   }

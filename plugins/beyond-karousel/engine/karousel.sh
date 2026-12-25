@@ -2,7 +2,7 @@
 # Karousel: založení projektu, fotky, náhledy a PNG. Potřebuje jen Mac a Chrome (nebo Edge, Brave, Chromium).
 #   karousel.sh novy <jmeno>                 založí ~/Documents/karousely/<jmeno> a vypíše cestu
 #   karousel.sh fotky <projekt> <co...>      přidá fotky, screenshoty a videa ze souborů a složek (HEIC převede) a udělá přehled
-#   karousel.sh styly <projekt> [1,4]        vybrané slidy ve všech stylech (u případovky ve všech variantách) na jednom obrázku
+#   karousel.sh styly <projekt> [1,4]        vybrané slidy ve všech stylech na jednom obrázku; u případovky bez čísel vybere ke každé variantě slide, který jí sedí
 #   karousel.sh nahled <projekt>             zkontroluje text, pravopis a místo, udělá obrázek všech slidů
 #   karousel.sh slide <projekt> <cislo>      jeden slide v plné velikosti
 #   karousel.sh hotovo <projekt>             PNG 1080x1350 do složky hotovo, z videoslidů MP4
@@ -48,7 +48,7 @@ fotky) projekt "${2:-}"; shift 2; pridano=0; preskoc=0
   osascript -l JavaScript -e 'ObjC.import("Foundation");function run(a){const l=ObjC.deepUnwrap($.NSFileManager.defaultManager.contentsOfDirectoryAtPathError(a[0]+"/fotky",null)).filter(f=>/\.(jpe?g|png)$/i.test(f)).sort((x,y)=>x.localeCompare(y,"cs",{numeric:true}));$("window.FOTKY = "+JSON.stringify(l)+";\n").writeToFileAtomicallyEncodingError(a[0]+"/_system/fotky.js",true,4,null);return l.join("\n")}' "$P" >"$TMP/seznam"
   N=$(grep -c . "$TMP/seznam"); echo "přidáno $pridano, celkem $N"; [ "$N" -gt 0 ] || { [ -d "$P/videa" ] && exit 0; exit 1; }
   R=$(( (N + 6) / 7 )); fotka "$URL?fotky=1" "$P/_system/prehled-fotek.png" 1880 $((R*290+60)) && echo "$P/_system/prehled-fotek.png";;
-styly) projekt "${2:-}"; S="${3:-1}"; n=$(awk -F, '{print NF}' <<<"$S"); sir=$((n*334)); sl=3; [ "$n" -ge 3 ] && sl=2; k=6; grep -q '"format"[[:space:]]*:[[:space:]]*"pripadovka"' "$P/obsah.js" && k=9; rad=$(((k+sl-1)/sl)); ma_video && video snimky "$P"
+styly) projekt "${2:-}"; S="${3:-1}"; [ -z "${3:-}" ] && grep -q '"format"[[:space:]]*:[[:space:]]*"pripadovka"' "$P/obsah.js" && S=auto; n=$(awk -F, '{print NF}' <<<"$S"); [ "$S" = auto ] && n=2; sir=$((n*334)); sl=3; [ "$n" -ge 3 ] && sl=2; k=6; grep -q '"format"[[:space:]]*:[[:space:]]*"pripadovka"' "$P/obsah.js" && k=9; rad=$(((k+sl-1)/sl)); ma_video && video snimky "$P"
   fotka "$URL?styly=1&slidy=$S" "$P/_system/styly.png" $((sl*(sir+26)+50)) $((rad*492+46)) && echo "$P/_system/styly.png" || konec "nepodařilo se vyfotit styly";;
 nahled) projekt "${2:-}"; zkontroluj; V=$?; N=$(pocet); fotka "$URL" "$P/_system/nahled.png" 1800 $(( ((N+4)/5)*466+50 )) && echo "$P/_system/nahled.png"; exit $V;;
 slide) projekt "${2:-}"; ma_video && video snimky "$P"; fotka "$URL?slide=${3:-1}" "$P/_system/slide-${3:-1}.png" 1080 1350 && echo "$P/_system/slide-${3:-1}.png" || konec "nepodařilo se vyfotit slide";;

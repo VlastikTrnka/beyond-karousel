@@ -100,8 +100,8 @@ Podcast nemá co vybírat. Řekne-li klient styl předem, výběr přeskoč.
 
 Slidy se zapisují pro všechny varianty stejně, mění se jen `"styl"`. Proto je klient uvidí rovnou na svém příběhu a může přeskakovat z jedné do druhé.
 
-1. Jeden slide zapiš co nejúplněji: krok, nadpis, text, předtím a teď, screenshot, video, stav na cestě. Co klient nemá, vynech. Nic nevymýšlej jen proto, aby se varianta ukázala.
-2. `"$K" styly "<složka>" 1,3` (za trojku dosaď ten slide). Oranžová poznámka u varianty říká, co jí chybí.
+1. Zapiš všechny slidy tak, jak je klient poslal, a ke každému přidej jen to, co k němu patří: screenshot k tomu, o čem je, video k odpovědi, předtím a teď k dvojici vět, stav na cestě. Co klient nemá, vynech. Nic nevymýšlej ani nedávej na slide jen proto, aby se varianta ukázala.
+2. `"$K" styly "<složka>"` (bez čísel). U každé varianty je úvodní slide a jeden, který jí sedí nejlíp. Screenshoty jsou jen u Ukázek práce a Důkazu. Oranžová poznámka říká, co variantě chybí. Chce-li klient porovnat jeden konkrétní slide, přidej čísla: `styly "<složka>" 1,3`.
 3. Obrázek si prohlédni a pošli klientovi. **Navrhni dvě**: jednu, kterou doporučuješ, a jednu jinou. U každé jednou větou proč zrovna u tohohle příběhu. Ostatní vidí na obrázku.
 4. Zeptej se zároveň na jednu barvu (výchozí je červená, u Vyprávění se nepoužije).
 
@@ -121,7 +121,7 @@ Když klient velká čísla nemá, neřeš to jako nedostatek. Malý skutečný 
 
 Chybí-li materiál k variantě, která by příběhu sedla nejlíp, řekni to jednou větou jako možnost, ne jako podmínku. Třeba: „Kdyby ti klientka nahrála čtyři krátké odpovědi, jde z toho udělat Rozhovor.“ Otázky, které na to stačí: Jak to vypadalo předtím? Čeho ses bála? Co jsme změnili? Co je teď jinak? Co bys vzkázala tomu, kdo váhá?
 
-Po výběru uprav slidy pro vybranou variantu: slide, který měl na ukázku všechno, zbav toho, co varianta neumí (kontrola to vypíše).
+Po výběru projdi slidy pro vybranou variantu a odeber, co neumí (kontrola to vypíše). Screenshot nech jen tam, kde ho věta na slidu potřebuje. Kde slide funguje i bez něj, dej ho pryč a řekni to klientovi.
 
 ### Pravda a soukromí u příběhu klienta
 
