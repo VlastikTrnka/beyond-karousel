@@ -1,6 +1,6 @@
 ---
 name: karousel
-description: Vyrobí karousel na Instagram z hotového textu, fotek, screenshotů nebo videa a vydá obrázky 1080x1350 (videoslidy jako MP4). Umí Můj příběh (syrový, bez brandu, šest stylů na výběr), příběh klienta neboli případovku (devět variant na výběr, i s videoodpověďmi klienta) a podcastový karousel. Text nepřepisuje, jen v něm opraví překlepy a pravopis, jinak řeší vzhled a rozmístění fotek. Použij, když někdo napíše /karousel, "udělej karousel", "karusel", "carousel", "můj příběh post", "zpracuj příběh do slidů", "případovka do karouselu", "příběh klienta", "klientský příběh", "karousel z rozhovoru s klientem", "podcastový karousel", nebo pošle text rozdělený na slidy, případně odkaz na Notion se slidy, a chce z něj obrázky.
+description: Vyrobí karousel na Instagram z hotového textu, fotek, screenshotů nebo videa a vydá obrázky 1080x1350 (videoslidy jako MP4). Umí Můj příběh (syrový, bez brandu, šest stylů na výběr), příběh klienta neboli případovku (devět variant na výběr, i s videoodpověďmi klienta), příspěvek, který rozbíjí limitující přesvědčení, a podcastový karousel. Text nepřepisuje, jen v něm opraví překlepy a pravopis, jinak řeší vzhled a rozmístění fotek. Použij, když někdo napíše /karousel, "udělej karousel", "karusel", "carousel", "můj příběh post", "zpracuj příběh do slidů", "případovka do karouselu", "příběh klienta", "klientský příběh", "karousel z rozhovoru s klientem", "limitující přesvědčení", "rozbij přesvědčení", "podcastový karousel", nebo pošle text rozdělený na slidy, případně odkaz na Notion se slidy, a chce z něj obrázky.
 ---
 
 # Karousel
@@ -15,11 +15,11 @@ Nástroj: `K="${CLAUDE_PLUGIN_ROOT}/engine/karousel.sh"` (kdyby cesta nebyla dop
 
 Napiš mu jen tohle a počkej:
 
-> Pošli mi text rozdělený na slidy a k tomu fotky (přetáhni je sem, nebo napiš, v jaké jsou složce). Ke každému slidu můžeš připsat, jakou chceš fotku nebo pozadí, stačí normálně do závorky: „(foto: já v kuchyni, černé pozadí)“. Co z toho bude: **Můj příběh**, **příběh klienta**, nebo **podcast**?
+> Pošli mi text rozdělený na slidy a k tomu fotky (přetáhni je sem, nebo napiš, v jaké jsou složce). Ke každému slidu můžeš připsat, jakou chceš fotku nebo pozadí, stačí normálně do závorky: „(foto: já v kuchyni, černé pozadí)“. Co z toho bude: **Můj příběh**, **příběh klienta**, **limitující přesvědčení**, nebo **podcast**?
 >
 > Když je to příběh klienta, přihoď i to, co máš po ruce: screenshot jeho zprávy nebo výsledku, ukázky toho, co jste spolu udělali, nebo video, kde o tom sám mluví. Nemusíš mít všechno.
 
-Co už víš, na to se neptej. Osobní příběh v první osobě je Můj příběh, co se změnilo někomu, komu autor pomohl, je příběh klienta (v zápisu `pripadovka`), dvojice krátkých titulků k záběrům z rozhovoru jsou podcast.
+Co už víš, na to se neptej. Osobní příběh v první osobě je Můj příběh, co se změnilo někomu, komu autor pomohl, je příběh klienta (v zápisu `pripadovka`), věta, které lidi mylně věří, a proč neplatí, je limitující přesvědčení (v zápisu taky `pripadovka`), dvojice krátkých titulků k záběrům z rozhovoru jsou podcast.
 
 ## 1. Pochop vstup
 
@@ -122,6 +122,27 @@ Když klient velká čísla nemá, neřeš to jako nedostatek. Malý skutečný 
 Chybí-li materiál k variantě, která by příběhu sedla nejlíp, řekni to jednou větou jako možnost, ne jako podmínku. Třeba: „Kdyby ti klientka nahrála čtyři krátké odpovědi, jde z toho udělat Rozhovor.“ Otázky, které na to stačí: Jak to vypadalo předtím? Čeho ses bála? Co jsme změnili? Co je teď jinak? Co bys vzkázala tomu, kdo váhá?
 
 Po výběru projdi slidy pro vybranou variantu a odeber, co neumí (kontrola to vypíše). Screenshot nech jen tam, kde ho věta na slidu potřebuje. Kde slide funguje i bez něj, dej ho pryč a řekni to klientovi.
+
+### Limitující přesvědčení
+
+Jedna věta, které lidi věří, a proč neplatí. Slidy jdou obvykle takhle: přesvědčení, proč tomu lidi věří, důkaz, co je pravda. Přijde-li vyplněná šablona, její nadpisy (Přesvědčení, Proč tomu věří, Proč to neplatí, Co je pravda) a rady pod nimi na slidy nepatří, jen to, co napsal klient.
+
+Používá varianty z příběhu klienta: `"format": "pripadovka"` a k tomu `"slova": ["Říká se", "Ve skutečnosti"]`. Postup je stejný, přehled všech devíti ukáže `"$K" styly "<složka>"`. Doporuč dvě z těchhle:
+
+| Varianta | Kdy ji doporučit |
+|---|---|
+| **Předtím a teď** (`predtim`) | výchozí volba. Klient má dvojici vět: čemu lidi věří a jak to je |
+| **Popisky** (`popisky`) | má fotky a krátké věty |
+| **Poznámky** (`poznamky`) | nemá fotky, píše to jako vzkaz |
+| **Důkaz** (`dukaz`) | přesvědčení vyvrací zpráva nebo výsledek jeho klienta |
+| **Čísla** (`cisla`) | vyvrací ho jedno silné číslo |
+| **Vyprávění** (`vypraveni`) | vyvrací ho jeho vlastní příběh, delší text |
+
+- Přesvědčení je titulní slide, tak jak ho klient napsal, i s uvozovkami. Kruh s portrétem sem nedávej.
+- Chybí-li pro Předtím a teď dvojice vět, navrhni ji z vět, které už v textu jsou, a nech si ji schválit. Sám žádnou nepiš.
+- Číslo, studii ani citát nedoplňuj. Když důkaz chybí, řekni to a zeptej se na něj.
+- „Říká se“ a „Ve skutečnosti“ přidává vzhled. Řekni to klientovi, jdou změnit.
+- Chce-li z toho klient radši reel, tenhle nástroj ho neumí. Řekni mu to rovnou.
 
 ### Pravda a soukromí u příběhu klienta
 

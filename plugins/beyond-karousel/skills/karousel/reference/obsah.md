@@ -74,7 +74,7 @@ window.KAROUSEL = {
 - `kruh`: portrét klienta v kroužku na titulním slidu s fotkou. Čísla, Poznámky a Vyprávění ho nemají.
 - `cesta` a `stav` (jen Cesta): čára nahoře se počítá z čísel, 25 mezi 15 a 60 bude ve 22 %. Slide bez `stav` drží poslední hodnotu. Jen klientova čísla, a musí být v zadání. Bez `cesta` ukazuje čára jen pořadí slidů.
 - `video` (jen Rozhovor): soubor ze složky `videa`, `od` a `do` jako `1:12` nebo vteřiny. `vyrez` a `priblizit` jako u fotky. Video na šířku je pás přes slide, na výšku přes celý slide.
-- `slova`: `["Předtím", "Teď"]`, vlastní popisky polovin.
+- `slova`: `["Předtím", "Teď"]`, vlastní popisky polovin. U limitujícího přesvědčení `["Říká se", "Ve skutečnosti"]`.
 - `rozlozeni`: na titulním slidu a v Popiscích `nahore`, `dole` (výchozí), v Popiscích i `stred`. Použij, když text zakrývá obličej.
 - Cesta a Popisky nechají na slidu bez fotky běžet tu předchozí. Když ji tam klient nechce, dej slidu `pozadi`.
 - Poznámky jdou i světlé: `"pozadi": "bila"`. Ukázky práce jsou výchozí bílé, sluší jim i `papir` nebo tmavá barva značky.

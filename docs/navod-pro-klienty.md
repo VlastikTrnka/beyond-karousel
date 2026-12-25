@@ -58,6 +58,10 @@ Stejný text ti Claude ukáže v devíti variantách a doporučí ti dvě. Nemus
 
 **Screenshoty posílej jen skutečné** a měj od klienta souhlas. Jména a telefony ti Claude začerní.
 
+## Limitující přesvědčení
+
+Příspěvek, který rozbije větu, kvůli které lidi nezačnou. Napiš čtyři věci: co si lidi říkají, proč tomu věří, důkaz, že to neplatí, a co je pravda. Claude ti ukáže stejné varianty jako u příběhu klienta. Nejčastěji sedne **Předtím a teď**: nahoře „Říká se“, dole „Ve skutečnosti“. Bez fotek vezmi **Poznámky**, s fotkami **Popisky**.
+
 ## Co je dobré vědět
 
 - **Text ti nikdo nepřepíše.** Claude opraví jen překlepy a pravopis a ukáže ti seznam, co změnil. Slova a věty zůstanou tvoje. Když některou opravu nechceš, řekni a vrátí ji.

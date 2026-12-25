@@ -4,6 +4,7 @@ Plugin pro Claude Code, který z hotového textu, fotek, screenshotů a videa vy
 
 - **Můj příběh**: syrový, bez brandu, šest stylů: Deník, Kronika, Album, Rukopis, Fotka, Film
 - **Příběh klienta**: devět variant na stejném textu: Čísla, Ukázky práce, Cesta, Důkaz, Rozhovor (videoslidy), Předtím a teď, Popisky, Poznámky, Vyprávění
+- **Limitující přesvědčení**: varianty z příběhu klienta, dvě poloviny „Říká se“ a „Ve skutečnosti“
 - **Podcast**: dva záběry s titulky na slide
 
 Potřebuje Mac, Claude Code a Google Chrome (nebo Edge, Brave, Chromium). Nic dalšího se neinstaluje a písma jsou systémová. Videoslidy navíc používají nástroje příkazového řádku od Applu, které má každý, kdo si plugin nainstaloval přes git.
