@@ -1,6 +1,6 @@
 # Karousel z tvého textu a fotek
 
-Pošleš text rozdělený na slidy a fotky. Vybereš styl podle obrázku. Dostaneš hotové obrázky na Instagram.
+Pošleš text rozdělený na slidy a fotky. Vybereš styl podle obrázku. Dostaneš hotové slidy na Instagram.
 
 ## Instalace (jednou, na Macu)
 
@@ -37,6 +37,26 @@ Bylo mi devatenáct a bála jsem se zeptat.
 Slide 3 (bez fotky, bílé pozadí)
 Pak přišla zima a já dala výpověď.
 ```
+
+## Příběh klienta
+
+Stejný text ti Claude ukáže v devíti variantách a doporučí ti dvě. Nemusíš mít všechno, vyber si podle toho, co máš:
+
+| Máš | Sedne ti |
+|---|---|
+| velká čísla a jasné kroky | Čísla |
+| screenshoty toho, co jste spolu udělali | Ukázky práce |
+| číslo na začátku a na konci a fotky | Cesta |
+| zprávu, kterou ti klient napsal | Důkaz |
+| video, kde klient odpovídá na otázky | Rozhovor |
+| změnu, která se nedá spočítat | Předtím a teď |
+| dobré fotky a krátké věty | Popisky |
+| jen text | Poznámky |
+| delší příběh s fotkami | Vyprávění |
+
+**Rozhovor s klientem:** nahrajte si krátký hovor a zeptej se: Jak to vypadalo předtím? Čeho ses bál? Co jsme změnili? Co je teď jinak? Co bys vzkázal tomu, kdo váhá? Pak pošli video a napiš časy odpovědí, třeba „Čeho se bál: 1:12 až 1:34“. Jedna odpověď má mít 10 až 30 vteřin.
+
+**Screenshoty posílej jen skutečné** a měj od klienta souhlas. Jména a telefony ti Claude začerní.
 
 ## Co je dobré vědět
 

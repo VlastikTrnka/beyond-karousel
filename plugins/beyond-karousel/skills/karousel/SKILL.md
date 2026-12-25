@@ -1,11 +1,11 @@
 ---
 name: karousel
-description: Vyrobí karousel na Instagram z hotového textu a fotek a vydá PNG 1080x1350. Umí Můj příběh (syrový, bez brandu, šest stylů na výběr), případovku klienta a podcastový karousel. Text nepřepisuje, jen v něm opraví překlepy a pravopis, jinak řeší vzhled a rozmístění fotek. Použij, když někdo napíše /karousel, "udělej karousel", "karusel", "carousel", "můj příběh post", "zpracuj příběh do slidů", "případovka do karouselu", "podcastový karousel", nebo pošle text rozdělený na slidy, případně odkaz na Notion se slidy, a chce z něj obrázky.
+description: Vyrobí karousel na Instagram z hotového textu, fotek, screenshotů nebo videa a vydá obrázky 1080x1350 (videoslidy jako MP4). Umí Můj příběh (syrový, bez brandu, šest stylů na výběr), příběh klienta neboli případovku (devět variant na výběr, i s videoodpověďmi klienta) a podcastový karousel. Text nepřepisuje, jen v něm opraví překlepy a pravopis, jinak řeší vzhled a rozmístění fotek. Použij, když někdo napíše /karousel, "udělej karousel", "karusel", "carousel", "můj příběh post", "zpracuj příběh do slidů", "případovka do karouselu", "příběh klienta", "klientský příběh", "karousel z rozhovoru s klientem", "podcastový karousel", nebo pošle text rozdělený na slidy, případně odkaz na Notion se slidy, a chce z něj obrázky.
 ---
 
 # Karousel
 
-Klient dodá text slidů a fotky. Ty z toho uděláš hotové obrázky. Mluv česky, krátce a bez technických slov: klient nemusí vědět nic o souborech, kódu ani příkazech.
+Klient dodá text slidů a fotky, u příběhu klienta i screenshoty nebo video. Ty z toho uděláš hotové slidy. Mluv česky, krátce a bez technických slov: klient nemusí vědět nic o souborech, kódu ani příkazech.
 
 **Slova jsou klientova, pravopis hlídáš ty.** Nepřepisuj, nezkracuj, nepřidávej hook, výzvu ani čísla slidů. Jediné, co v textu měníš, jsou překlepy a pravopisné chyby (krok 3). Na slidu nesmí zůstat ani jedna, a klient vždycky uvidí seznam toho, co jsi opravil.
 
@@ -15,9 +15,11 @@ Nástroj: `K="${CLAUDE_PLUGIN_ROOT}/engine/karousel.sh"` (kdyby cesta nebyla dop
 
 Napiš mu jen tohle a počkej:
 
-> Pošli mi text rozdělený na slidy a k tomu fotky (přetáhni je sem, nebo napiš, v jaké jsou složce). Ke každému slidu můžeš připsat, jakou chceš fotku nebo pozadí, stačí normálně do závorky: „(foto: já v kuchyni, černé pozadí)“. Co z toho bude: **Můj příběh**, **případovka klienta**, nebo **podcast**?
+> Pošli mi text rozdělený na slidy a k tomu fotky (přetáhni je sem, nebo napiš, v jaké jsou složce). Ke každému slidu můžeš připsat, jakou chceš fotku nebo pozadí, stačí normálně do závorky: „(foto: já v kuchyni, černé pozadí)“. Co z toho bude: **Můj příběh**, **příběh klienta**, nebo **podcast**?
+>
+> Když je to příběh klienta, přihoď i to, co máš po ruce: screenshot jeho zprávy nebo výsledku, ukázky toho, co jste spolu udělali, nebo video, kde o tom sám mluví. Nemusíš mít všechno.
 
-Co už víš, na to se neptej. Osobní příběh v první osobě je Můj příběh, výsledky a kroky klienta jsou případovka, dvojice krátkých titulků k záběrům z rozhovoru jsou podcast.
+Co už víš, na to se neptej. Osobní příběh v první osobě je Můj příběh, co se změnilo někomu, komu autor pomohl, je příběh klienta (v zápisu `pripadovka`), dvojice krátkých titulků k záběrům z rozhovoru jsou podcast.
 
 ## 1. Pochop vstup
 
@@ -33,6 +35,9 @@ Text přijde jakkoli: vložený do zprávy, odkaz na Notion, dokument, screensho
 | „Menším:“, „tučně“, „černý bg“, „přes celý slide“, „vlevo“ | pokyn ke vzhledu, samotné slovo na slide nepatří |
 | věta, která autorovi radí, co napsat („popiš, jak ses u toho cítila“) | poznámka kouče, na slide nepatří |
 | „Vyhozeno“, „původní verze“, „inspirace“, návod nebo šablona | vynech celé |
+| „video 1:12 až 1:34“, „tady odpovídá na to, čeho se bála“ | pokyn: který úsek videa patří na slide |
+| screenshot, dokument, náhled webu | ukázka (`ukazky`), ne fotka. Neořezává se a nikdy nejde pod text |
+| „předtím … teď …“, „z 15 na 110 tisíc“ | text, a zároveň podklad pro varianty Předtím a teď a Cesta |
 | závorka, která mluví ke čtenáři („nečti to povýšeně“) | text, patří na slide |
 | barva nebo zvýraznění od toho, kdo text upravoval | ignoruj, je to značka úprav |
 
@@ -44,7 +49,7 @@ Je-li na stránce víc verzí textu, ber tu poslední upravenou. Nejasnosti posb
 
 ```
 "$K" novy "Petra příběh"          # vypíše složku karouselu
-"$K" fotky "<složka>" <soubory nebo složky s fotkami>
+"$K" fotky "<složka>" <soubory nebo složky s fotkami, screenshoty a videi>
 ```
 
 Do `<složka>/zadani.txt` ulož původní text klienta **doslova a celý, i s poznámkami a chybami**. Podle něj se kontroluje, že se nezměnilo nic kromě oprav pravopisu.
@@ -76,7 +81,11 @@ Oprava nesmí změnit význam ani přidat myšlenku. Když jde věta opravit ví
 
 Zapiš `<složka>/obsah.js` podle reference, už s opravami. Odstavce kopíruj, nepřepisuj zpaměti.
 
-## 5. Nech vybrat styl (jen Můj příběh)
+## 5. Nech vybrat vzhled
+
+Podcast nemá co vybírat. Řekne-li klient styl předem, výběr přeskoč.
+
+### Můj příběh: šest stylů
 
 `"$K" styly "<složka>" 1,4` udělá obrázek s úvodním slidem a jedním dalším ve všech šesti stylech. Za čtyřku dosaď typický slide s fotkou a delším textem. Obrázek si prohlédni, pošli ho klientovi (SendUserFile, když ho máš, jinak `open`) a zeptej se, který chce. Doporuč jeden a jednou větou proč:
 
@@ -87,7 +96,48 @@ Zapiš `<složka>/obsah.js` podle reference, už s opravami. Odstavce kopíruj, 
 - **Fotka**: fotka přes celý slide, text dole. Silné fotky, krátké texty.
 - **Film**: fotka jako okénko, pár slov na střed. Jen pro velmi krátké texty.
 
-Řekne-li klient styl předem, výběr přeskoč. Případovka má jeden vzhled, zeptej se jen na jednu barvu (výchozí je červená). Podcast nemá co vybírat.
+### Příběh klienta: devět variant
+
+Slidy se zapisují pro všechny varianty stejně, mění se jen `"styl"`. Proto je klient uvidí rovnou na svém příběhu a může přeskakovat z jedné do druhé.
+
+1. Jeden slide zapiš co nejúplněji: krok, nadpis, text, předtím a teď, screenshot, video, stav na cestě. Co klient nemá, vynech. Nic nevymýšlej jen proto, aby se varianta ukázala.
+2. `"$K" styly "<složka>" 1,3` (za trojku dosaď ten slide). Oranžová poznámka u varianty říká, co jí chybí.
+3. Obrázek si prohlédni a pošli klientovi. **Navrhni dvě**: jednu, kterou doporučuješ, a jednu jinou. U každé jednou větou proč zrovna u tohohle příběhu. Ostatní vidí na obrázku.
+4. Zeptej se zároveň na jednu barvu (výchozí je červená, u Vyprávění se nepoužije).
+
+| Varianta (`styl`) | Kdy ji doporučit | Co potřebuje |
+|---|---|---|
+| **Čísla** (`cisla`) | velký měřitelný výsledek a jasné kroky | tvrdá čísla |
+| **Ukázky práce** (`ukazky`) | je vidět, co jste spolu udělali: web, dokument, jídelníček, plán | 2 a víc screenshotů nebo fotek práce |
+| **Cesta** (`cesta`) | výsledek rostl postupně: tržby, kila, počet klientů | číslo na začátku a na konci, fotky |
+| **Důkaz** (`dukaz`) | klient sám napsal, co se stalo | screenshot jeho zprávy nebo výsledku |
+| **Rozhovor** (`rozhovor`) | klient o tom umí mluvit. Nejsilnější důkaz ze všech | video a časy odpovědí |
+| **Předtím a teď** (`predtim`) | změna bez čísel, malý konkrétní střípek | dvojice vět předtím a teď |
+| **Popisky** (`popisky`) | dobré fotky s klientem, krátké věty | fotky |
+| **Poznámky** (`poznamky`) | rychlý zápis, málo fotek nebo žádné | jen text |
+| **Vyprávění** (`vypraveni`) | delší osobní příběh s fotkami | fotky. Místo `vypraveni` jde napsat i `denik`, `kronika`, `album`, `rukopis`, `fotka`, `film` |
+
+Když klient velká čísla nemá, neřeš to jako nedostatek. Malý skutečný výsledek stačí, doporuč Důkaz, Předtím a teď nebo Vyprávění.
+
+Chybí-li materiál k variantě, která by příběhu sedla nejlíp, řekni to jednou větou jako možnost, ne jako podmínku. Třeba: „Kdyby ti klientka nahrála čtyři krátké odpovědi, jde z toho udělat Rozhovor.“ Otázky, které na to stačí: Jak to vypadalo předtím? Čeho ses bála? Co jsme změnili? Co je teď jinak? Co bys vzkázala tomu, kdo váhá?
+
+Po výběru uprav slidy pro vybranou variantu: slide, který měl na ukázku všechno, zbav toho, co varianta neumí (kontrola to vypíše).
+
+### Pravda a soukromí u příběhu klienta
+
+- Screenshot, platba, zpráva i citát musí být skutečné a od klienta. **Nikdy žádný nevyráběj, nedokresluj ani nepřepisuj**, ani jako ukázku. Když chybí, slide je bez něj.
+- Než pošleš náhled, projdi každý screenshot: příjmení, telefon, e-mail, fotka cizího člověka, zdravotní údaj, částka, kterou klient nejmenoval. Začerni je přes `zakryt` a řekni, co jsi začernil. Pak si slide zvětši a ověř, že pod černou opravdu nic nevykukuje.
+- Jednou se zeptej, jestli ten, o kom příběh je, se zveřejněním jména, fotky, zprávy a videa souhlasí. Když neví, nabídni verzi bez jména.
+- Slova Předtím, Teď a Poznámky přidává vzhled, ne klient. Řekni mu to, první dvě jdou změnit.
+
+### Rozhovor: jak na videoslidy
+
+Každá odpověď je vlastní slide: nahoře otázka, pod ní video, případně jedna věta z odpovědi. Titulní slide je fotka s výsledkem.
+
+- Video neslyšíš. Řekni si o časy („1:12 až 1:34“), nebo o přepis s časy (Fathom, Zoom, Teams) a úseky navrhni z něj. Navržené úseky dej klientovi odsouhlasit.
+- Úsek má mít 10 až 30 vteřin, dovoleno je 3 až 60. Začni rovnou odpovědí, ne otázkou.
+- Lidé koukají bez zvuku. Titulky plugin nedělá, proto pod video dej jednu silnou větu, kterou klient v tom úseku opravdu řekl, slovo od slova z přepisu. Patří i do `zadani.txt`.
+- V náhledu je místo videa obrázek se šipkou. Před `hotovo` ho nech schválit, pak si hotová videa pusť, nebo klienta požádej, ať je projde.
 
 ## 6. Náhled a kontrola
 
@@ -98,6 +148,7 @@ Zapiš `<složka>/obsah.js` podle reference, už s opravami. Odstavce kopíruj, 
 3. **MIMO SLIDY**: projdi každý řádek. Smí tam zůstat jen nadpisy slidů, poznámky a pokyny. Je-li tam věta z příběhu, zapomněl jsi ji.
 4. **NEVEJDE SE / HUSTÝ**: nic nezkracuj. Navrhni klientovi, ve kterém místě slide rozdělit na dva, nebo ubrat fotku. Rozhodne on.
 5. **MALÁ FOTKA**: řekni si jednou o originály místo screenshotů nebo náhledů. Když je nemá, pokračuj.
+   **CHYBA u videa**: hláška říká, co je špatně (čas mimo video, úsek delší než 60 s, chybějící soubor). Chybí-li nástroje od Applu, spusť `xcode-select --install` a popros klienta, ať instalaci potvrdí.
 6. Prohlédni `_system/nahled.png` slide po slidu, **než ho ukážeš klientovi**: je každý obličej celý, nezakrývá ho text ani druhá fotka, dá se všechno přečíst? Uříznutý obličej spravíš přes `vyrez` nastavený přímo na něj. Když jedna fotka zakrývá druhou, prohoď pořadí ve `fotky`, nebo dej slidu `"rozlozeni": "cikcak"`. Text přes obličej řeší jiné `rozlozeni`. Podezřelý slide si zvětši přes `"$K" slide "<složka>" 3`.
 
 Teprve pak ukaž náhled klientovi. Napiš k němu dvě tři věty: co jsi vynechal jako poznámku, co chybí, a ať řekne, co změnit. Připoj celý seznam z řádku OPRAVENO („bylo“ → „je“). Když některou opravu nechce, smaž její řádek v `opravy.txt` a vrať původní znění do `obsah.js`.
@@ -108,8 +159,10 @@ Klient mluví normálně: „na trojku dej jinou fotku“, „pětku bílou“, 
 
 Po každé úpravě si změněné slidy zase prohlédni, než je ukážeš.
 
+Klient smí kdykoli říct „zkus to jako Důkaz“: změň `styl` a znovu `nahled`.
+
 U Mého příběhu nenabízej logo, barvy, číslování, šipky, rámečky ani filtry. Má vypadat, jako by to člověk složil sám v telefonu. Když si o ně řekne výslovně, vysvětli jednou větou, proč to ubírá na upřímnosti, a nech rozhodnout jeho.
 
 ## 8. Hotovo
 
-Až řekne, že je to ono: `"$K" hotovo "<složka>"`. Vyrobí `hotovo/01.png`, `02.png` a dál, seřazené pro Instagram. Otevři složku (`open "<složka>/hotovo"`) a řekni, ať je do telefonu pošle přes AirDrop a při nahrávání zvolí formát 4:5. Instagram bere nejvýš 20 slidů.
+Až řekne, že je to ono: `"$K" hotovo "<složka>"`. Vyrobí `hotovo/01.png`, `02.png` a dál, seřazené pro Instagram, z videoslidů `.mp4`. Otevři složku (`open "<složka>/hotovo"`) a řekni, ať je do telefonu pošle přes AirDrop a při nahrávání zvolí formát 4:5. Instagram bere nejvýš 20 slidů a fotky s videi jdou v jednom karouselu míchat.

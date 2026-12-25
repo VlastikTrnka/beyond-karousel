@@ -115,12 +115,136 @@ html,body{background:#2a2a2a;-webkit-font-smoothing:antialiased}
 .b-pruhy div{height:calc(60px*var(--k,1));border-radius:16px;background:var(--ink);color:var(--bg);display:flex;align-items:center;padding:0 28px;font-size:calc(36px*var(--k,1));font-weight:700;white-space:nowrap}
 .b-pruhy div.z{background:var(--akcent);color:var(--naakc)}
 .b-vyzva{background:var(--akcent);color:var(--naakc);border-radius:32px;padding:calc(48px*var(--k,1)) 52px;font-weight:700;font-size:calc(76px*var(--k,1));line-height:1.02}
+.s-pripadovka .ukazka{box-shadow:0 0 0 3px var(--ink)}
+.b-stitek{font-weight:700;font-size:calc(46px*var(--k,1));color:var(--akcent);letter-spacing:-.03em}
+.b-stitek+.b{margin-top:calc(16px*var(--k,1))}
 .b-citat{font-weight:500;font-size:calc(58px*var(--k,1));line-height:1.12}
 .b-foto{overflow:hidden}
 .b-foto.kraj{margin-left:-88px;margin-right:-88px}
 .b-foto.kraj:first-child{margin-top:-84px}
 .b.dole{margin-top:auto}
 .b-mezera{flex:1}
+
+/* příběh klienta: varianty. Společné je místo na text, ukázky a kruh s klientem */
+.s-klient{--bg:#0b0c0c;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.022em;line-height:1.24}
+.kobal{position:absolute;left:84px;right:84px;top:92px;bottom:104px;display:flex;flex-direction:column}
+.kobal>*{flex:none}
+.kobal.dole>:first-child,.kobal.stred>:first-child{margin-top:auto}
+.kobal.stred>:last-child{margin-bottom:auto}
+.kobal.kraje{justify-content:space-between}
+.s-klient p{margin-top:.62em;overflow-wrap:normal}
+.s-klient p:first-child{margin-top:0}
+.s-klient .nadpis,.s-klient .velky{font-weight:700;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+.s-klient .nadpis{font-size:1.6em}
+.s-klient .velky{font-size:2.7em;line-height:.95;margin-top:.14em}
+.s-klient .velky+p{margin-top:.3em}
+.s-klient .mensi{font-size:.8em}
+.s-klient .stitek{font-weight:700;font-size:.86em;color:var(--akcent);letter-spacing:-.02em}
+.s-klient .stitek+.nadpis{margin-top:.1em}
+.s-klient .akc{color:var(--akcent)}
+.s-klient .misto{display:flex;justify-content:center;margin-bottom:56px}
+.s-klient.titul{color:#fff}
+.vejir{position:relative}
+.ukazka{border-radius:22px;background:#fff}
+.vejir .ukazka{position:absolute}
+.zakryt{background:#000;border-radius:6px}
+.ukazka.ram-telefon{border-radius:52px;border:10px solid #0c0c0c}
+.kruh{position:absolute;left:76px;display:flex;align-items:center;gap:26px;font-size:34px;font-weight:500;color:#fff}
+.kruh.knahore{top:76px}
+.kruh.kdole{bottom:92px}
+.nafotce .stitek{color:inherit}
+.kruh .foto{border-radius:50%;border:6px solid #fff}
+.sipka{flex:none;margin-top:44px}
+.sipka svg{display:block;overflow:visible;fill:none;stroke:var(--akcent);stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+
+/* ukázky práce: nahoře skutečná práce, dole krok, nadpis a pár vět. Žádné přechody ani záře */
+.v-ukazky{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:500;letter-spacing:-.014em;line-height:1.34}
+.v-ukazky .nadpis,.v-ukazky .velky{font-weight:700;letter-spacing:-.032em}
+.v-ukazky .ukazka,.v-ukazky .pas .foto{border-radius:20px;box-shadow:0 0 0 2px var(--tlum),0 14px 34px rgba(0,0,0,.1)}
+.v-ukazky .vejir .ram-telefon{border-radius:52px}
+
+/* cesta: fotka přes celý slide a čára od začátku k výsledku */
+.v-cesta .cara{position:absolute;left:60px;right:60px;top:62px;color:#fff}
+.v-cesta .draha{height:12px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden}
+.v-cesta .draha i{display:block;height:100%;background:var(--akcent);border-radius:6px}
+.v-cesta .popisky{position:relative;display:flex;justify-content:space-between;font-size:32px;margin-top:16px;font-weight:400}
+.v-cesta .popisky .z{font-weight:700}
+.v-cesta .popisky .ted{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.v-cesta .dilky{display:flex;gap:8px}
+.v-cesta .dilky i{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.3)}
+.v-cesta .dilky i.z{background:#fff}
+.v-cesta .kobal{top:176px}
+.v-cesta p{line-height:1.3;letter-spacing:-.012em}
+.v-cesta .nadpis{font-weight:500;font-size:1.7em;letter-spacing:-.03em}
+.v-cesta.titul p{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-size:1.3em;letter-spacing:-.02em;line-height:1.1}
+.v-cesta.titul .nadpis{font-size:1.9em;font-weight:400}
+.v-cesta.titul .velky{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:2.7em;letter-spacing:-.05em;line-height:1}
+.v-cesta.titul .mensi{font-size:1em}
+
+/* důkaz: skutečná zpráva, tučný text a šipky rukou */
+.v-dukaz{--bg:#141414;font-weight:700}
+.s-klient .rada{display:flex;flex-direction:column;gap:26px;margin-bottom:52px}
+.s-klient .rada.vedle{flex-direction:row;gap:30px}
+.s-klient p+.rada{margin:52px 0 0}
+.v-dukaz .akc,.v-poznamky .akc{color:inherit;text-decoration:underline;text-decoration-color:var(--akcent);text-decoration-thickness:.16em;text-underline-offset:.16em;text-decoration-skip-ink:none}
+
+/* rozhovor: otázka, video přes celou šířku, případně jedna věta z odpovědi */
+.v-rozhovor{--bg:#000}
+.v-rozhovor .rozhovor{left:0;right:0}
+.v-rozhovor .rozhovor p{margin:0 84px;text-align:center;text-wrap:balance}
+.v-rozhovor .nadpis{font-weight:400;font-size:1.25em;letter-spacing:-.03em;line-height:1.12}
+.v-rozhovor .akc,.v-cesta .akc{color:inherit;font-weight:700}
+.v-rozhovor .stitek,.v-cesta .stitek{color:inherit}
+.v-rozhovor .rozhovor .stitek+.nadpis{margin-top:14px}
+.v-rozhovor .rozhovor .okno-videa{margin:58px 0}
+.v-rozhovor .rozhovor>:first-child{margin-top:auto}
+.v-rozhovor .rozhovor>:last-child{margin-bottom:auto}
+.v-rozhovor.titul .nadpis{font-weight:700;font-size:1.6em}
+.okno-videa.je-video:after{content:"";position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/58% no-repeat}
+
+.v-rozhovor .nastred{text-align:center}
+
+/* předtím a teď: dvě poloviny */
+.v-predtim .pulka{position:absolute;left:0;right:0;height:675px;overflow:hidden;background:#0b0b0b;color:#fff}
+.v-predtim .pulka.ted{top:675px;background:#fff;color:#000}
+.v-predtim .pulka.sfotkou{color:#fff}
+.v-predtim .pulka>.foto,.v-predtim .pulka>.zavoj{position:absolute;inset:0}
+.v-predtim .pulka>.zavoj{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.2) 40%,rgba(0,0,0,.8))}
+.v-predtim .pul{top:66px;bottom:72px;justify-content:space-between}
+.v-predtim .pul em{font-style:normal;font-size:40px;font-weight:700;letter-spacing:-.03em}
+.v-predtim .ted em{color:var(--akcent)}
+.v-predtim .ted.sfotkou em{color:#fff}
+.v-predtim .pul p{font-weight:700;letter-spacing:-.04em;line-height:1.03;font-size:1em;text-wrap:balance}
+.v-predtim .pul p.mensi,.v-predtim .pul p.stitek,.v-predtim .pul p+p:not(.nadpis){font-size:.56em;line-height:1.2;letter-spacing:-.025em;font-weight:500}
+
+/* popisky: text jako ve stories */
+.v-popisky{font-family:system-ui,"Helvetica Neue",Arial,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.4}
+.v-popisky .kobal{align-items:flex-start}
+.v-popisky p,.v-popisky .nadpis,.v-popisky .velky{font-size:1em;font-weight:700;line-height:1.4;letter-spacing:-.01em;margin-top:.5em;text-wrap:pretty}
+.v-popisky .velky{font-size:1.5em}
+.v-popisky .mensi{font-size:.82em}
+.v-popisky .stitek,.v-popisky .akc{color:inherit}
+.v-popisky .pop{background:#000;color:#fff;padding:.13em .36em .17em;border-radius:.24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.v-popisky .vejir{margin-top:30px}
+
+/* poznámky: jako poznámka v telefonu, podtržené rukou */
+.v-poznamky{--bg:#000;font-family:system-ui,"Helvetica Neue",Arial,sans-serif;font-weight:400;letter-spacing:-.012em;line-height:1.36}
+.v-poznamky .kobal{top:196px;left:76px;right:76px}
+.v-poznamky p{margin-top:.84em}
+.v-poznamky .nadpis,.v-poznamky .velky{font-size:1.55em;letter-spacing:-.025em}
+.v-poznamky .stitek{color:inherit;font-weight:700;font-size:1em}
+.v-poznamky .vejir,.v-poznamky .pas{margin-top:46px}
+.v-poznamky .foto{border-radius:24px}
+.v-poznamky .lista{position:absolute;left:72px;top:82px;display:flex;align-items:center;gap:16px;font-size:44px;line-height:1;color:#e0a80d}
+.v-poznamky .lista svg{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+
+/* slide s dírou místo videa, pod ni se vloží video */
+.maska,.maska body.jeden{background:transparent}
+.maska .slide{background:transparent}
+.maska .okno-videa{box-shadow:0 0 0 1400px var(--bg);overflow:visible}
+.maska .okno-videa img,.maska .okno-videa:after{display:none}
+.maska .kobal p,.maska .kobal.dole{position:relative;z-index:1}
+.maska .kobal.dole{position:absolute}
 
 /* stůl s náhledem */
 #stul{padding:32px;display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
@@ -132,6 +256,7 @@ html,body{background:#2a2a2a;-webkit-font-smoothing:antialiased}
 .karta.chyba .okno{outline:5px solid #ff5a2c}
 .skupina{width:100%;font:700 26px/1.2 system-ui,sans-serif;color:#fff;margin-top:6px}
 .skupina small{font-weight:400;font-size:19px;color:#bbb;margin-left:10px}
+.skupina small em{font-style:normal;color:#ff8d6b}
 .dvojice{display:flex;gap:10px}
 .fotokarta{width:236px;font:600 15px/1.25 ui-monospace,Menlo,monospace;color:#fff;overflow-wrap:anywhere}
 .fotokarta img{display:block;width:236px;height:200px;object-fit:contain;background:#1b1b1b}

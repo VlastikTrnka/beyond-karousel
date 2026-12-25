@@ -7,6 +7,7 @@ function norma(s) {
   return s.normalize('NFC').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\*\*|==|\\(?=[^\w\s])/g, '')
     .replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1$2').replace(/[\s\u00a0]+/g, ' ').trim();
 }
+const KLIENT = ['titul', 'ukazky', 'dukaz', 'cesta', 'rozhovor', 'popisky', 'poznamky'];
 const PISMENO = /[\p{L}\p{N}]/u;
 function vzdalenost(a, b) { // kolik znaků se liší
   let r = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -70,9 +71,10 @@ function run(a) {
     else { const r = pouzijOpravy(Z, op, out); Z = r.Z; zle += r.zle; }
     let zbytek = Z;
     K.slidy.forEach((s, i) => {
-      const t = [];
-      (s.text || []).forEach(p => t.push(typeof p === 'string' ? p : p.t));
-      (s.bloky || []).forEach(b => { if (b.t && !b.vlastni) t.push(b.t); (b.polozky || []).forEach(p => { if (typeof p === 'string') t.push(p); else ['t', 'h', 'p'].forEach(k => p[k] && t.push(p[k])); }); });
+      const t = [], bloky = s.bloky && (!s.text || (K.styl || 'cisla') === 'cisla'); // stejně jako engine: Čísla berou bloky, ostatní varianty text
+      if (!bloky) (s.text || []).forEach(p => t.push(typeof p === 'string' ? p : p.t));
+      if (i === 0 && K.cesta) t.push(String(K.cesta.od), String(K.cesta.do)); if (s.stav != null) t.push(String(s.stav)); if (s.kruh && s.kruh.t) t.push(s.kruh.t);
+      if (bloky) s.bloky.forEach(b => { if (b.t && !b.vlastni) t.push(b.t); (b.polozky || []).forEach(p => { if (typeof p === 'string') t.push(p); else ['t', 'h', 'p'].forEach(k => p[k] && t.push(p[k])); }); });
       slidy.push(t.filter(Boolean).map(norma).join('\n'));
       t.filter(x => x && x.trim()).forEach(x => {
         const n = norma(x);
@@ -90,7 +92,7 @@ function run(a) {
     R.chyby.forEach(c => { zle++; out.push('CHYBA: ' + c); });
     R.slidy.forEach(s => {
       if (s.presahuje) { zle++; out.push('NEVEJDE SE slide ' + s.slide + ': text přesahuje o ' + Math.ceil(s.presahuje * 100) + ' %'); }
-      else if (s.pismo && s.pismo < 32 && s.rozlozeni !== 'bloky') out.push('HUSTÝ slide ' + s.slide + ': text se vejde, ale písmo má jen ' + s.pismo + ' px a na mobilu bude drobné, nabídni rozdělení na dva');
+      else if (s.pismo && s.pismo < (KLIENT.indexOf(s.rozlozeni) < 0 ? 32 : 38) && s.rozlozeni !== 'bloky') out.push('HUSTÝ slide ' + s.slide + ': text se vejde, ale písmo má jen ' + s.pismo + ' px a na mobilu bude drobné, nabídni rozdělení na dva');
       s.fotky.filter(f => f.zvetseni > 1.7).forEach(f => out.push('MALÁ FOTKA slide ' + s.slide + ': ' + f.f + ' je zvětšená ' + f.zvetseni + '×, bude rozmazaná, chtěj originál'));
     });
     const p = R.slidy.map(s => s.pismo).filter(Boolean); if (p.length) out.push('Slidů ' + R.slidu + ', písmo ' + Math.min.apply(null, p) + ' až ' + Math.max.apply(null, p) + ' px, rozložení: ' + R.slidy.map(s => s.slide + ' ' + s.rozlozeni).join(', '));

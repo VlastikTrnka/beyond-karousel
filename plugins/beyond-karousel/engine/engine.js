@@ -1,6 +1,7 @@
 /* Skládá slidy z obsah.js. Text nemění, jen hledá největší písmo a rozložení, do kterého se celý vejde.
    Adresy: index.html                 náhled všech slidů
            index.html?slide=3         jeden slide 1080x1350 (z toho se dělá PNG)
+           index.html?slide=3&maska=1 totéž, ale místo videa je díra (pod ni video.swift vloží video)
            index.html?styly=1&slidy=1,4   stejné slidy ve všech stylech
            index.html?fotky=1         přehled fotek se jmény
    Výsledek měření je v <script id="zprava">. */
@@ -45,10 +46,19 @@ const pEl = p => el('p', [p.nadpis && 'nadpis', p.mensi && 'mensi', p.rok && 'ro
 
 /* ---------- fotky ---------- */
 const seznamFotek = s => (s.fotky || []).map(f => typeof f === 'string' ? { f } : f).filter(f => f && f.f);
-const url = f => 'fotky/' + f.split('/').map(encodeURIComponent).join('/');
-const pomer = f => { const i = obrazky[f.f]; return i && i.w ? i.w / i.h : 1; };
+const url = f => f[0] === '\u0000' ? '_system/video/' + encodeURIComponent(f.slice(7)) : 'fotky/' + f.split('/').map(encodeURIComponent).join('/');
+const cast4 = t => t.trim().split(/[\s,%]+/).map(Number); // "zleva shora šířka výška" v procentech
+const pomer = f => { const i = obrazky[f.f], c = f.orez ? cast4(f.orez) : [0, 0, 1, 1]; return i && i.w ? i.w * c[2] / (i.h * c[3]) : 1; };
+// fotka s ořezem nebo začerněním: začernění se drží místa v původním obrázku, ať je fotka jakkoli velká
+function vyrezEl(f, w, h) {
+  const o = obrazky[f.f] || {}, iw = o.w || 1000, ih = o.h || 700, c = f.orez ? cast4(f.orez) : [0, 0, 100, 100], [fx, fy] = (f.vyrez || '50% 38%').split(' ').map(x => parseFloat(x) / 100);
+  const m = Math.max(w / (iw * c[2] / 100), h / (ih * c[3] / 100)) * (f.priblizit || 1), v = el('div', 'vnitrek'), i = new Image(); i.src = o.ok ? url(f.f) : ''; v.appendChild(i);
+  v.style.cssText = `position:absolute;width:${iw * m}px;height:${ih * m}px;left:${(w - iw * c[2] / 100 * m) * fx - iw * c[0] / 100 * m}px;top:${(h - ih * c[3] / 100 * m) * fy - ih * c[1] / 100 * m}px`;
+  (f.zakryt || []).forEach(z => { const [a, b, s, t] = cast4(z), k = el('i', 'zakryt'); k.style.cssText = `position:absolute;left:${a}%;top:${b}%;width:${s}%;height:${t}%`; v.appendChild(k); }); return v;
+}
 function fotoEl(f, w, h, css) {
   const d = el('div', 'foto'); d.style.cssText = `width:${w}px;height:${h}px;${css || ''}`;
+  if (f.orez || f.zakryt) { d.appendChild(vyrezEl(f, w, h)); d.dataset.f = f.f; d.dataset.w = w; d.dataset.h = h; d.dataset.z = f.priblizit || 1; return d; }
   const i = new Image(); i.src = obrazky[f.f] && obrazky[f.f].ok ? url(f.f) : ''; i.style.objectPosition = f.vyrez || '50% 38%';
   if (f.priblizit) { i.style.transform = `scale(${f.priblizit})`; i.style.transformOrigin = f.vyrez || '50% 38%'; }
   d.appendChild(i); d.dataset.f = f.f; d.dataset.w = w; d.dataset.h = h; d.dataset.z = f.priblizit || 1; return d;
@@ -286,10 +296,13 @@ const BLOKY = {
   stitky: b => el('div', 'b-stitky', b.polozky.map(k => { const o = typeof k === 'string' ? { t: k } : k; return `<span class="${o.z ? 'z' : ''}">${sazba(o.t)}</span>`; }).join('')),
   sloupce: b => el('div', 'b-sloupce', b.polozky.map((k, i, a) => { const o = typeof k === 'string' ? { t: k } : k; return `<div class="${o.z ? 'z' : ''}" style="height:${45 + 55 * (a.length > 1 ? i / (a.length - 1) : 1)}%">${sazba(o.t)}</div>`; }).join('')),
   pruhy: b => el('div', 'b-pruhy', b.polozky.map((k, i) => { const o = typeof k === 'string' ? { t: k } : k; return `<div class="${o.z ? 'z' : ''}" style="width:${100 - i * Math.min(10, 45 / b.polozky.length)}%">${sazba(o.t)}</div>`; }).join('')),
-  mezera: () => el('div', 'b-mezera'),
+  mezera: () => el('div', 'b-mezera'), stitek: b => el('div', 'b-stitek', sazba(b.t)),
 };
 function pripadovka(slide, ix) {
-  const F = seznamFotek(slide), B = slide.bloky || (slide.text || []).map((t, i) => ({ typ: i ? 'text' : 'nadpis', t: typeof t === 'string' ? t : t.t })), posledni = ix === K.slidy.length - 1;
+  const F = seznamFotek(slide), U = seznamUkazek(slide), T = (slide.text || []).map(t => typeof t === 'string' ? { t } : t), oznaceno = T.some(p => p.nadpis || p.velky || p.stitek || p.cas);
+  const B = slide.bloky || T.map((p, i) => ({ typ: !oznaceno ? (i ? 'text' : 'nadpis') : p.velky ? 'obri' : p.stitek ? (/^\d+$/.test(p.t.trim()) ? 'cislo' : 'stitek') : p.nadpis || (p.cas === 'ted' && !T.some(x => x.nadpis)) ? 'nadpis' : p.cas === 'predtim' ? 'ramecek' : 'text', t: p.t })), posledni = ix === K.slidy.length - 1;
+  if (!slide.bloky && oznaceno && posledni && B.length > 1 && B[B.length - 1].typ === 'text' && B[B.length - 1].t.length <= 48) Object.assign(B[B.length - 1], { typ: 'vyzva', dole: true });
+  if (F.length > 1) chyby.push(`slide ${ix + 1}: varianta Čísla ukáže na slidu jen jednu fotku`);
   const cela = F.length && (slide.rozlozeni === 'cela' || (!slide.rozlozeni && ix === 0)), bg = slide.pozadi || (cela || ix === 0 || posledni || B.some(b => b.typ === 'osa') ? 'cerna' : 'bila');
   const s = el('section', 'slide s-pripadovka bg-' + bg); s.style.setProperty('--akcent', K.akcent || '#FF0E00'); s.style.setProperty('--naakc', naAkcentu(K.akcent || '#FF0E00')); mereni.appendChild(s);
   let zav; if (cela) zav = podklad(s, F, 'none');
@@ -299,6 +312,7 @@ function pripadovka(slide, ix) {
   if (cela) o.appendChild(el('div', 'b-mezera'));
   let prvni;
   B.forEach(b => { if (!BLOKY[b.typ]) { chyby.push(`slide ${ix + 1}: neznámý blok „${b.typ}“`); return; } const e = BLOKY[b.typ](b); e.classList.add('b'); if (b.dole) e.classList.add('dole'); o.appendChild(e); prvni = prvni || e; });
+  if (U.length) { const v = vejir(U, 904, cela ? 420 : 600); v.classList.add('b', 'dole'); o.appendChild(v); }
   const spod = () => { const l = o.lastElementChild; return l ? l.offsetTop + l.offsetHeight : 0; }, osa = o.querySelector('.b-osa');
   let k = 1, dost = () => spod() <= o.clientHeight + 1 && !(osa && [...osa.children].reduce((a, e) => a + Math.max(e.offsetHeight, 78), 0) > osa.offsetHeight) && ![...o.querySelectorAll('.c b,.b-nadpis,.b-obri,.b-sloupce div,.b-pruhy div')].some(e => e.scrollWidth > e.clientWidth + 1);
   while (!dost() && k > .62) { k -= .03; s.style.setProperty('--k', k.toFixed(2)); }
@@ -306,12 +320,180 @@ function pripadovka(slide, ix) {
   return { s, pismo: Math.round(42 * k), pretek: dost() ? 0 : Math.max(.01, spod() / o.clientHeight - 1), roz: 'bloky' };
 }
 
+/* ---------- příběh klienta: varianty se stejným zápisem slidů, mění se jen "styl" ---------- */
+const VARIANTY = { cisla: 'Čísla', ukazky: 'Ukázky práce', cesta: 'Cesta', dukaz: 'Důkaz', rozhovor: 'Rozhovor', predtim: 'Předtím a teď', popisky: 'Popisky', poznamky: 'Poznámky', vypraveni: 'Vyprávění' };
+const POPISY_V = { cisla: 'velká čísla, kroky, grafy', ukazky: 'co jste spolu udělali, krok po kroku', cesta: 'fotky a čára, jak to rostlo', dukaz: 'skutečná zpráva od klienta', rozhovor: 'klient sám odpovídá, videoslidy',
+  predtim: 'dvě poloviny, jde i bez čísel', popisky: 'fotka a text jako ve stories', poznamky: 'jako poznámka v telefonu', vypraveni: 'styly z Mého příběhu, tady Album' };
+const maNeco = p => K.slidy.some(p), vsechnyOdst = s => (s.text || []).filter(p => p && typeof p === 'object');
+const CHYBI = { // co klient musí dodat, aby varianta dávala smysl
+  ukazky: () => !maNeco(s => (s.ukazky || []).length) && 'chce screenshoty práce', dukaz: () => !maNeco(s => (s.ukazky || []).length) && 'chce screenshot od klienta',
+  cesta: () => (!K.cesta ? 'chce číslo na začátku a na konci' : !maNeco(s => (s.fotky || []).length) && 'chce fotky'), rozhovor: () => !maNeco(s => s.video) && 'chce nahraný rozhovor',
+  predtim: () => !maNeco(s => vsechnyOdst(s).some(p => p.cas)) && 'chce, jak to bylo předtím a teď', popisky: () => !maNeco(s => (s.fotky || []).length) && 'chce fotky',
+};
+const seznamUkazek = s => (s.ukazky || []).map(u => typeof u === 'string' ? { f: u } : u).filter(u => u && u.f);
+const kruhZ = s => s.kruh ? (typeof s.kruh === 'string' ? { f: s.kruh } : s.kruh) : null;
+const klicVidea = v => (v.f + '@' + (v.od == null ? 0 : v.od)).replace(/[^\p{L}\p{N}._@-]/gu, '-');
+const snimekVidea = v => '\u0000video/' + klicVidea(v) + '.jpg'; // obrázek z videa pro náhled, dělá ho video.swift
+
+function barvaPozadi(s, p) {
+  if (/^#/.test(p)) { const na = naAkcentu(p); s.style.setProperty('--bg', p); s.style.setProperty('--ink', na); s.style.setProperty('--tlum', na === '#fff' ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.1)'); }
+  else s.classList.add('bg-' + p);
+}
+// odstavce z textu, nebo z bloků případovky, když slide text nemá
+function odstavceK(slide, chceNadpis = true) {
+  let P = slide.text ? slide.text.map(p => typeof p === 'string' ? { t: p } : { ...p }) : (slide.bloky || []).flatMap(b => {
+    const h = b.t ? [{ t: b.t, ...(b.typ === 'obri' ? { velky: true } : b.typ === 'nadpis' ? { nadpis: true } : b.typ === 'cislo' ? { stitek: true } : {}) }] : [];
+    return h.concat((b.polozky || []).map(k => ({ t: typeof k === 'string' ? k : k.t || [k.h, k.p].filter(Boolean).join(' ') })));
+  });
+  P = P.filter(p => p.t && p.t.trim());
+  if (chceNadpis && slide.nadpis !== false && !P.some(p => p.nadpis || p.velky)) {
+    const i = P.findIndex(p => !p.stitek && !p.mensi && !p.cas), p = P[i];
+    if (p && cisty(p.t).length <= 95) p.nadpis = true;
+    else if (p) { const m = p.t.match(/^([\s\S]{8,95}?[.!?…])\s+(\S[\s\S]*)$/); if (m && !/\*\*|==/.test(m[1])) P.splice(i, 1, { ...p, t: m[1], nadpis: true }, { ...p, t: m[2] }); }
+  }
+  return P;
+}
+const kEl = p => el('p', ['nadpis', 'mensi', 'stitek', 'velky'].filter(c => p[c]).join(' '), sazba(p.t));
+const pridej = (kam, P) => { P.forEach(p => kam.appendChild(kEl(p))); return kam; };
+
+// skutečný screenshot nebo dokument: nikdy se neořezává sám, jen u dlouhých stránek je vidět vršek
+function ukazkaEl(u, maxW, maxH, nejuzsi = .62) {
+  const r0 = pomer(u), r = u.orez ? r0 : Math.max(r0, u.ram === 'telefon' ? .47 : nejuzsi); let w = maxW, h = w / r; if (h > maxH) { h = maxH; w = h * r; }
+  const d = fotoEl({ ...u, vyrez: u.vyrez || '50% 0%' }, Math.round(w), Math.round(h)); d.classList.add('ukazka'); if (u.ram) d.classList.add('ram-' + u.ram); d.dataset.sir = w; d.dataset.vys = h; return d;
+}
+// fotky vedle sebe na celou šířku
+function pasFotek(F, AW, vys, g = 20) { const d = el('div', 'pas'), n = Math.min(F.length, 3); d.style.cssText = `display:flex;gap:${g}px;width:${AW}px`; F.slice(0, 3).forEach(f => d.appendChild(fotoEl(f, (AW - g * (n - 1)) / n, vys))); return d; }
+// jedna ukázka na šířku, dvě přes sebe, tři a víc odstupňované za sebou
+function vejir(U, AW, AH, pres = true) {
+  const d = el('div', 'vejir'), n = Math.min(U.length, 4), k = U.slice(0, n).map((u, i) => n === 1 ? ukazkaEl(u, AW, AH) : n === 2 ? ukazkaEl(u, AW * (pres ? (i ? .54 : .66) : (i ? .46 : .51)), AH * (i ? .84 : .96)) : ukazkaEl(u, AW * .58, AH * (1 - .09 * (n - 1))));
+  const w = e => +e.dataset.sir, h = e => +e.dataset.vys; let vys;
+  if (n === 1) { vys = h(k[0]); k[0].style.left = '0'; }
+  else if (n === 2) { vys = Math.max(h(k[0]), h(k[1]) + AH * .14); k[1].style.left = AW - w(k[1]) + 'px'; k[1].style.top = vys - h(k[1]) + 'px'; k[0].style.top = Math.max(0, (vys - h(k[0])) * .3) + 'px'; }
+  else { const kr = (AW - Math.max(...k.map(w))) / (n - 1); vys = 0; k.forEach((e, i) => { e.style.left = i * kr + 'px'; e.style.top = i * AH * .09 + 'px'; e.style.zIndex = n - i; vys = Math.max(vys, i * AH * .09 + h(e)); }); }
+  k.forEach(e => d.appendChild(e)); d.style.cssText = `width:${n === 1 ? w(k[0]) : AW}px;height:${vys}px`; return d;
+}
+function kruhEl(k, w = 236) { const o = el('div', 'kruh'), f = fotoEl(k, w, w); o.appendChild(f); if (k.t) o.appendChild(el('span', '', sazba(k.t))); return o; }
+const SIPKY = { dal: [330, 110, 'M4 50C100 62 200 58 318 50M240 6L322 50L250 104'], dolu: [230, 300, 'M4 6C170 6 226 150 96 276M100 176L84 284L188 270'] };
+function sipka(t, css) { const [w, h, d] = SIPKY[t], e = el('div', 'sipka', `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}"/></svg>`); e.style.cssText = `width:${w}px;height:${h}px;${css || ''}`; return e; }
+
+// největší písmo a největší ukázky, se kterými se slide vejde
+function vejdi(s, postav, [max, min], miry = [1]) {
+  let nej = null; const zkus = (fs, m) => { s.style.setProperty('--fs', fs + 'px'); const o = postav(m); s.appendChild(o); naRadek(o); return { o, pres: presah(o), sir: o.scrollWidth - o.clientWidth }; };
+  for (let fs = max; fs >= min; fs -= 2) { for (const m of miry) { const z = zkus(fs, m); s.removeChild(z.o); if (z.pres <= 1 && z.sir <= 12) { const b = fs * 5.2 + m * 190; if (!nej || b > nej.b) nej = { b, fs, m }; } } if (nej && nej.fs - fs >= 12) break; }
+  const z = nej ? zkus(nej.fs, nej.m) : zkus(min, miry[miry.length - 1]);
+  return { pismo: nej ? nej.fs : min, pretek: nej ? 0 : Math.max(.01, z.pres / z.o.clientHeight, z.sir / z.o.clientWidth), obal: z.o };
+}
+const presah = o => Math.max(0, ...[...o.children].map(e => e.offsetTop + e.offsetHeight)) - o.clientHeight;
+// velké číslo drž na jednom řádku, dokud se kvůli tomu nemusí zmenšit skoro na polovinu
+function naRadek(o) { o.querySelectorAll('.velky').forEach(e => { e.style.whiteSpace = 'nowrap'; const k = e.clientWidth / e.scrollWidth; if (k < 1) { if (k < .56) e.style.whiteSpace = ''; else e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * k * .99 + 'px'; } }); }
+const obal = (c, css) => { const o = el('div', 'kobal ' + (c || '')); if (css) o.style.cssText = css; return o; };
+// fotka pro slide; varianty stojící na fotkách nechají běžet tu předchozí, dokud slide nemá vlastní pozadí
+function fotkyPro(slide, ix, dedi) { let F = seznamFotek(slide); if (F.length || !dedi || slide.pozadi) return F; for (let i = ix - 1; i >= 0; i--) { F = seznamFotek(K.slidy[i]); if (F.length) return [F[F.length - 1]]; } return []; }
+// číslo z „75 000 Kč“, „15k“, „1,2 mil“, „92 kg“
+function cisloZ(t) { const m = String(t == null ? '' : t).replace(/[\s\u00a0]/g, '').match(/(-?\d+(?:[.,]\d+)?)(k(?!\p{L})|tis|mil)?/iu); if (!m) return null; const j = (m[2] || '').toLowerCase(); return parseFloat(m[1].replace(',', '.')) * (j === 'k' || j === 'tis' ? 1e3 : j ? 1e6 : 1); }
+
+const KRESLI = {
+  // titulní slide s fotkou je u všech variant stejný: fotka, kruh s klientem, velký text dole
+  titul(s, d, ix, P, F, U) {
+    const z = podklad(s, F, 'none'), k = kruhZ(d), nah = d.rozlozeni === 'nahore';
+    const r = vejdi(s, m => { const o = obal(nah ? '' : 'dole'); if (U.length) o.appendChild(vejir(U, 912, 420 * m)); return pridej(o, P); }, [58, 34], U.length ? [1, .8, .6] : [1]);
+    if (k) { const e = kruhEl(k); e.classList.add(nah ? 'kdole' : 'knahore'); s.appendChild(e); }
+    const prvni = [...r.obal.children].find(e => e.tagName === 'P') || r.obal.firstElementChild, posl = r.obal.lastElementChild;
+    z.style.background = nah ? `linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.6) ${(posl.offsetTop + posl.offsetHeight) / H * 100}%,rgba(0,0,0,.08) ${meze((posl.offsetTop + posl.offsetHeight + 330) / H * 100, 0, 100)}%)` : spodek(prvni.offsetTop + r.obal.offsetTop, .9);
+    return r;
+  },
+  ukazky(s, d, ix, P, F, U) {
+    const karty = U.concat(F), v = karty.length ? [54, 34] : [66, 38], jenF = !U.length;
+    return vejdi(s, m => { const o = obal(karty.length ? '' : 'stred'); if (karty.length) { const w = el('div', 'misto'); w.appendChild(jenF ? pasFotek(F, 912, 620 * m) : vejir(karty, 912, 640 * m)); o.appendChild(w); } return pridej(o, P); }, v, karty.length ? [1, .9, .8, .7, .6, .5] : [1]);
+  },
+  dukaz(s, d, ix, P, F, U) {
+    if (F.length) { podklad(s, F, 'rgba(0,0,0,.62)'); s.classList.add('nafotce'); }
+    if (!U.length) return vejdi(s, () => { const o = obal('stred'); if (P.length === 2) { o.classList.replace('stred', 'kraje'); } return pridej(o, P); }, [62, 36]);
+    const znaku = P.map(p => p.t).join('').length, vedle = ix > 0 && U.length === 1 && znaku > 60, posledni = ix === K.slidy.length - 1;
+    return vejdi(s, m => {
+      const o = obal('stred'), rada = el('div', 'rada'), svisle = U.length > 1 && U.some(u => pomer(u) < 1);
+      if (svisle) rada.appendChild(vejir(U, 912, 760 * m, false)); else U.slice(0, 3).forEach((u, i) => { const e = ukazkaEl(u, 912 * (vedle ? .7 : U.length > 1 ? .86 : 1) * m, 720 * m, .5); if (i % 2) e.style.marginLeft = 'auto'; rada.appendChild(e); });
+      if (vedle) rada.appendChild(sipka('dolu', 'align-self:flex-end;margin-bottom:-70px'));
+      rada.className = 'rada' + (vedle ? ' vedle' : '');
+      if (ix === 0 || d.rozlozeni === 'dole') { pridej(o, P); o.appendChild(rada); } else { o.appendChild(rada); pridej(o, P); }
+      if (ix === 0 && !posledni) o.appendChild(sipka('dal', 'margin-left:auto')); return o;
+    }, [58, 34], [1, .88, .76, .64, .5]);
+  },
+  cesta(s, d, ix, P, F, U) {
+    let z; if (F.length) z = podklad(s, F, 'none');
+    const c = K.cesta, li = el('div', 'cara'); let pct = null, stav = null;
+    if (c && c.od != null && c.do != null) {
+      for (let i = ix; i >= 0 && stav == null; i--) stav = K.slidy[i].stav; const a = cisloZ(c.od), b = cisloZ(c.do), x = stav == null ? a : cisloZ(stav);
+      if ([a, b, x].some(n => n == null) || a === b) chyby.push(`slide ${ix + 1}: čára neumí přečíst čísla „${c.od}“, „${c.do}“${stav != null ? `, „${stav}“` : ''}`); else pct = (x - a) / (b - a) * 100;
+      if (pct != null && (pct < -1 || pct > 101)) chyby.push(`slide ${ix + 1}: „${stav}“ neleží mezi „${c.od}“ a „${c.do}“`);
+      pct = meze(pct || 0, 0, 100);
+      li.innerHTML = `<div class="draha"><i style="width:${pct}%"></i></div><div class="popisky"><span class="${pct <= 1 ? 'z' : ''}">${sazba(c.od)}</span>${stav != null && pct > 1 && pct < 99 ? `<span class="z ted" style="left:${meze(pct, 24, 76)}%">${sazba(stav)}</span>` : ''}<span class="${pct >= 99 ? 'z' : ''}">${sazba(c.do)}</span></div>`;
+    } else li.innerHTML = `<div class="dilky">${K.slidy.map((_, i) => `<i class="${i <= ix ? 'z' : ''}"></i>`).join('')}</div>`; // bez čísel jen pořadí slidů
+    s.appendChild(li);
+    const r = vejdi(s, m => { const o = obal('dole cesta'); if (U.length) { const w = el('div', 'misto'); w.appendChild(vejir(U, 860, 560 * m)); o.appendChild(w); } return pridej(o, P); }, [46, 32], U.length ? [1, .85, .7, .55] : [1]);
+    const t = [...r.obal.children].find(e => e.tagName === 'P'); if (z) z.style.background = `linear-gradient(180deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.2) 20%,rgba(0,0,0,.2) 100%),${spodek((t ? t.offsetTop : 900) + r.obal.offsetTop, .92)}`; return r;
+  },
+  rozhovor(s, d, ix, P, F, U) {
+    const v = d.video, zdroj = v ? { ...v, f: snimekVidea(v) } : F[0], iq = Math.max(0, P.findIndex(p => !p.stitek)), nad = P.slice(0, iq + 1), zb = P.slice(iq + 1); if (P[iq]) { P[iq].velky = false; P[iq].nadpis = true; } zb.forEach(p => p.nadpis = false);
+    if (!zdroj) return vejdi(s, m => { const o = pridej(obal('stred nastred'), P); if (U.length) { const w = el('div', 'misto'); w.style.cssText = 'margin:56px 0 0'; w.appendChild(vejir(U, 860, 640 * m)); o.appendChild(w); } return o; }, U.length ? [54, 34] : [66, 38], U.length ? [1, .85, .7, .55] : [1]);
+    if (U.length) chyby.push(`slide ${ix + 1}: v Rozhovoru je na slidu místo buď na video, nebo na screenshot`);
+    const r0 = pomer(zdroj), cela = d.rozlozeni === 'cela' || (!d.rozlozeni && r0 < .95 && v);
+    if (cela) {
+      const b = fotoEl(zdroj, W, H); b.classList.add('okno-videa'); b.style.cssText += ';position:absolute;left:0;top:0'; s.appendChild(b); const z = el('div', 'zavoj'); s.appendChild(z);
+      const r = vejdi(s, () => pridej(obal('dole'), P), [58, 36]); z.style.background = spodek(r.obal.firstElementChild.offsetTop + r.obal.offsetTop, .88); r.box = b; return r;
+    }
+    const vys = 2 * Math.round(meze(W / r0, 560, 800) / 2); let b;
+    const r = vejdi(s, () => { const o = obal('stred rozhovor'); pridej(o, nad); b = fotoEl(zdroj, W, vys); b.classList.add('okno-videa'); o.appendChild(b); return pridej(o, zb); }, [58, 34]); r.box = b; return r;
+  },
+  predtim(s, d, ix, P, F, U) {
+    const i = P.findIndex(p => p.cas === 'ted'); if (i < 1) { if (F.length) { s.classList.add('nafotce'); return KRESLI.titul(s, d, ix, P, F, U); } if (U.length) return KRESLI.dukaz(s, d, ix, P, F, U); return vejdi(s, () => pridej(obal(P.length === 2 ? 'kraje' : 'stred'), P), [66, 38]); }
+    if (U.length) chyby.push(`slide ${ix + 1}: na půleném slidu není místo na screenshot, dej ho na vlastní`);
+    const pul = [P.slice(0, i), P.slice(i)], sl = K.slova || ['Předtím', 'Teď'], fot = F.length > 1 ? [F[0], F[1]] : [null, F[0]]; let r = null;
+    const casti = pul.map((_, n) => { const h = el('div', 'pulka ' + (n ? 'ted' : 'pred')); if (fot[n]) { h.classList.add('sfotkou'); h.appendChild(fotoEl(fot[n], W, H / 2)); h.appendChild(el('div', 'zavoj')); } s.appendChild(h); return h; });
+    for (let fs = 84; fs >= 54; fs -= 2) { // obě poloviny mají stejné písmo
+      s.style.setProperty('--fs', fs + 'px'); const o = pul.map((p, n) => { const e = obal('pul'); e.appendChild(el('em', '', sazba(sl[n]))); const t = pridej(el('div', 'txt'), p); e.appendChild(t); casti[n].appendChild(e); return e; });
+      const pres = Math.max(...o.map(presah)), sir = Math.max(...o.map(e => e.scrollWidth - e.clientWidth)), jde = pres <= 1 && sir <= 12; if (jde || fs <= 54) { r = { pismo: fs, pretek: jde ? 0 : Math.max(.01, pres / 675) }; break; } o.forEach(e => e.remove());
+    }
+    return r;
+  },
+  popisky(s, d, ix, P, F, U) {
+    if (F.length) podklad(s, F, 'rgba(0,0,0,.08)'); const kde = d.rozlozeni === 'nahore' ? '' : d.rozlozeni === 'stred' ? 'stred' : 'dole';
+    return vejdi(s, m => { const o = obal(kde); P.forEach(p => { const e = kEl(p); e.innerHTML = `<span class="pop">${e.innerHTML}</span>`; o.appendChild(e); }); if (U.length) o.appendChild(vejir(U, 760, 520 * m)); return o; }, [54, 36], U.length ? [1, .85, .7, .55] : [1]);
+  },
+  poznamky(s, d, ix, P, F, U) {
+    s.appendChild(el('div', 'lista', '<svg width="24" height="42" viewBox="0 0 24 42"><path d="M20 4L4 21L20 38"/></svg>Poznámky')); const karty = U.concat(F);
+    return vejdi(s, m => { const o = obal('pozn'); pridej(o, P); if (karty.length) o.appendChild(U.length ? vejir(karty, 900, 620 * m) : pasFotek(F, 928, 600 * m)); return o; }, [56, 34], karty.length ? [1, .85, .7, .55] : [1]);
+  },
+};
+const VYCHOZI_BG = { ukazky: 'bila', dukaz: 'cerna', cesta: 'cerna', rozhovor: 'cerna', predtim: 'cerna', popisky: 'cerna', poznamky: 'cerna' };
+function klient(slide, ix, styl) {
+  if (kruhZ(slide) && (['cisla', 'poznamky', 'vypraveni'].includes(styl) || STYLY[styl])) chyby.push(`slide ${ix + 1}: tahle varianta kruh s klientem nemá, smaž ho`);
+  if (styl === 'cisla') return pripadovka(slide, ix);
+  if (styl === 'vypraveni' || STYLY[styl]) { // text a fotky beze změny, jen ve stylu Mého příběhu
+    const P = odstavceK(slide, false).map(p => ({ t: p.t.replace(/==/g, ''), nadpis: p.nadpis || p.velky, mensi: p.mensi || p.stitek }));
+    const U = seznamUkazek(slide).map(u => ({ vyrez: '50% 0%', ...u })); // i s ořezem a začerněním; screenshot nikdy nejde pod text přes celý slide
+    return pribeh({ ...slide, text: P, fotky: seznamFotek(slide).concat(U), ...(U.length && !slide.rozlozeni ? { rozlozeni: 'nahore' } : {}) }, ix, STYLY[styl] ? styl : 'album');
+  }
+  const s = el('section', 'slide s-klient v-' + styl); s.style.setProperty('--akcent', K.akcent || '#FF0E00'); s.style.setProperty('--naakc', naAkcentu(K.akcent || '#FF0E00')); mereni.appendChild(s);
+  if (!KRESLI[styl]) { chyby.push(`neznámý styl „${styl}“`); return { s, pismo: 0, pretek: 0, roz: styl }; }
+  const P = odstavceK(slide, styl !== 'popisky' && styl !== 'poznamky' && styl !== 'predtim' || (ix === 0 && styl !== 'popisky')), F = fotkyPro(slide, ix, styl === 'popisky' || styl === 'cesta'), U = seznamUkazek(slide);
+  const titul = ix === 0 && F.length && !slide.video && ['ukazky', 'cesta', 'rozhovor', 'predtim', 'dukaz'].includes(styl) && !(styl === 'dukaz' && U.length);
+  if (!titul) barvaPozadi(s, slide.pozadi || K.pozadi || VYCHOZI_BG[styl]); else s.classList.add('titul', 'nafotce');
+  if (U.length + (['ukazky', 'poznamky'].includes(styl) && U.length ? F.length : 0) > 4) chyby.push(`slide ${ix + 1}: na slide se vejdou nejvýš 4 ukázky`);
+  if (!U.length && ['ukazky', 'poznamky'].includes(styl) && F.length > 3 && !titul) chyby.push(`slide ${ix + 1}: na slide se v téhle variantě vejdou nejvýš 3 fotky`);
+  if (kruhZ(slide) && !titul && styl === 'popisky') { const e = kruhEl(kruhZ(slide)); e.classList.add('knahore'); s.appendChild(e); } else if (kruhZ(slide) && !titul && styl !== 'poznamky') chyby.push(`slide ${ix + 1}: kruh s klientem jde jen na titulní slide s fotkou`);
+  const r = (titul ? KRESLI.titul : KRESLI[styl])(s, slide, ix, P, F, U);
+  if (r.box && slide.video) { const b = r.box, k = b.offsetParent === s ? 0 : r.obal.offsetTop; r.video = { x: 0, y: Math.round(b.offsetTop + k), w: +b.dataset.w, h: +b.dataset.h, fx: parseFloat((slide.video.vyrez || '50% 38%').split(' ')[0]), fy: parseFloat((slide.video.vyrez || '50% 38%').split(' ')[1]), zoom: slide.video.priblizit || 1 }; b.classList.add('je-video'); }
+  return { s, ...r, roz: titul ? 'titul' : styl };
+}
+
 /* ---------- sestavení ---------- */
 const chyby = [];
 function slozSlide(i, styl) {
   const d = K.slidy[i], f = K.format || 'pribeh';
-  const r = f === 'podcast' ? podcast(d, i) : f === 'pripadovka' ? pripadovka(d, i) : pribeh(d, i, styl || K.styl || 'denik');
-  const fotky = [...r.s.querySelectorAll('.foto')].map(e => { const o = obrazky[e.dataset.f] || {}; return { f: e.dataset.f, chybi: !o.ok, zvetseni: o.ok ? +(Math.max(e.dataset.w / o.w, e.dataset.h / o.h) * e.dataset.z).toFixed(2) : 0 }; });
+  if (d.video && !(f === 'pripadovka' && (styl || K.styl) === 'rozhovor')) chyby.push(`slide ${i + 1}: video umí jen příběh klienta ve variantě Rozhovor`);
+  const r = f === 'podcast' ? podcast(d, i) : f === 'pripadovka' ? klient(d, i, styl || K.styl || 'cisla') : pribeh(d, i, styl || K.styl || 'denik');
+  const fotky = [...r.s.querySelectorAll('.foto')].map(e => { const o = obrazky[e.dataset.f] || {}; return { f: e.dataset.f.replace(/^\u0000video\//, 'video '), chybi: !o.ok, zvetseni: o.ok ? +(Math.max(e.dataset.w / o.w, e.dataset.h / o.h) * e.dataset.z).toFixed(2) : 0 }; });
   mereni.removeChild(r.s);
   return { ...r, fotky, i };
 }
@@ -321,7 +503,7 @@ function karta(r, m, popis) {
 }
 function zprava(R) {
   const z = el('script'); z.type = 'application/json'; z.id = 'zprava';
-  z.textContent = 'ZPRAVA>>' + JSON.stringify({ slidu: K.slidy.length, chyby, slidy: R.map(r => ({ slide: r.i + 1, rozlozeni: r.roz, pismo: r.pismo, presahuje: +r.pretek.toFixed(3), fotky: r.fotky })) }).replace(/</g, '\\u003c') + '<<ZPRAVA';
+  z.textContent = 'ZPRAVA>>' + JSON.stringify({ slidu: K.slidy.length, chyby, slidy: R.map(r => ({ slide: r.i + 1, rozlozeni: r.roz, pismo: r.pismo, ...(r.video ? { video: r.video } : {}), presahuje: +r.pretek.toFixed(3), fotky: r.fotky })) }).replace(/</g, '\\u003c') + '<<ZPRAVA';
   document.body.appendChild(z);
 }
 async function start() {
@@ -329,14 +511,15 @@ async function start() {
     (window.FOTKY || []).forEach(f => { const k = el('div', 'fotokarta'), i = new Image(); i.src = url(f); k.append(i, el('div', '', esc(f))); i.onload = () => k.appendChild(el('small', '', `${i.naturalWidth}×${i.naturalHeight}`)); stul.appendChild(k); });
     return;
   }
-  const jmena = [...new Set(K.slidy.flatMap(seznamFotek).map(f => f.f))];
-  await Promise.all(jmena.map(f => new Promise(ok => { const i = new Image(); i.onload = () => { obrazky[f] = { ok: true, w: i.naturalWidth, h: i.naturalHeight }; ok(); }; i.onerror = () => { obrazky[f] = { ok: false }; chyby.push(`chybí fotka „${f}“`); ok(); }; i.src = url(f); })));
+  const jmena = [...new Set(K.slidy.flatMap(s => [...seznamFotek(s), ...seznamUkazek(s), kruhZ(s), s.video && { f: snimekVidea(s.video) }]).filter(f => f && f.f).map(f => f.f))];
+  await Promise.all(jmena.map(f => new Promise(ok => { const i = new Image(); i.onload = () => { obrazky[f] = { ok: true, w: i.naturalWidth, h: i.naturalHeight }; ok(); }; i.onerror = () => { obrazky[f] = { ok: false }; chyby.push(f[0] === '\u0000' ? `video „${f.slice(7).replace(/@.*/, '')}“ nejde ukázat` : `chybí fotka „${f}“`); ok(); }; i.src = url(f); })));
   await document.fonts.ready;
-  if (Q.has('slide')) { document.body.classList.add('jeden'); const r = slozSlide(+Q.get('slide') - 1); stul.appendChild(r.s); return; }
+  if (Q.has('slide')) { document.body.classList.add('jeden'); if (Q.has('maska')) document.documentElement.classList.add('maska'); const r = slozSlide(+Q.get('slide') - 1); stul.appendChild(r.s); return; }
   if (Q.has('styly')) {
     const vyber = (Q.get('slidy') || '1').split(',').map(x => +x - 1).filter(i => K.slidy[i]);
-    Object.keys(STYLY).forEach((st, n) => {
-      const d = el('div', 'karta'); d.appendChild(el('div', 'skupina', `${n + 1}. ${STYLY[st]}<small>${POPISY[st]}</small>`)); const dv = el('div', 'dvojice'); dv.style.marginTop = '12px';
+    const kl = K.format === 'pripadovka', S = kl ? VARIANTY : STYLY, O = kl ? POPISY_V : POPISY;
+    Object.keys(S).forEach((st, n) => {
+      const ch = kl && CHYBI[st] && CHYBI[st](), d = el('div', 'karta'); d.appendChild(el('div', 'skupina', `${n + 1}. ${S[st]}<small>${ch ? `<em>${ch}</em>` : O[st]}</small>`)); const dv = el('div', 'dvojice'); dv.style.marginTop = '12px';
       vyber.forEach(i => { const r = slozSlide(i, st); dv.appendChild(karta(r, .3, r.pretek ? '<em>text se sem nevejde</em>' : '')); }); d.appendChild(dv); stul.appendChild(d);
     });
     return;
