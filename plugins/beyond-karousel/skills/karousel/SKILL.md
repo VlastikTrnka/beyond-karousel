@@ -159,6 +159,8 @@ Klient mluví normálně: „na trojku dej jinou fotku“, „pětku bílou“, 
 
 Po každé úpravě si změněné slidy zase prohlédni, než je ukážeš.
 
+Text je vždy bílý na tmavém a černý na světlém, i ten menší a popisky. Šedý, vybledlý ani průhledný text nedělej, menší důležitost se ukazuje velikostí.
+
 Klient smí kdykoli říct „zkus to jako Důkaz“: změň `styl` a znovu `nahled`.
 
 U Mého příběhu nenabízej logo, barvy, číslování, šipky, rámečky ani filtry. Má vypadat, jako by to člověk složil sám v telefonu. Když si o ně řekne výslovně, vysvětli jednou větou, proč to ubírá na upřímnosti, a nech rozhodnout jeho.

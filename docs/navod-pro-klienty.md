@@ -15,10 +15,10 @@ Když Claude požádá o povolení něco spustit, povol to. Když Mac nabídne i
 ## Jak na to
 
 1. V nové konverzaci v části **Code** napiš „udělej mi karousel“ (nebo `/beyond-karousel:karousel`).
-2. Vlož text rozdělený na slidy a přetáhni fotky. Nebo pošli odkaz na Notion a napiš, v jaké složce fotky máš.
+2. Vlož text rozdělený na slidy a přetáhni fotky, u příběhu klienta i screenshoty nebo video. Nebo pošli odkaz na Notion a napiš, v jaké složce fotky máš.
 3. Vyber styl z obrázku.
 4. Řekni, co změnit: „na trojku dej jinou fotku“, „pětku bílou“, „větší písmo“.
-5. Napiš „hotovo“. Otevře se složka s obrázky, pošli si je do telefonu přes AirDrop.
+5. Napiš „hotovo“. Otevře se složka s hotovými slidy, pošli si je do telefonu přes AirDrop.
 
 ## Vzor textu
 
@@ -61,7 +61,7 @@ Stejný text ti Claude ukáže v devíti variantách a doporučí ti dvě. Nemus
 ## Co je dobré vědět
 
 - **Text ti nikdo nepřepíše.** Claude opraví jen překlepy a pravopis a ukáže ti seznam, co změnil. Slova a věty zůstanou tvoje. Když některou opravu nechceš, řekni a vrátí ji.
-- **Posílej originály fotek**, ne screenshoty. Fotky z iPhonu se převedou samy.
+- **Fotky posílej v originále**, ne jako screenshot fotky. Ty z iPhonu se převedou samy.
 - **Dlouhý text** se zmenší, aby se vešel. Když by byl moc drobný, Claude navrhne rozdělit slide na dva.
 - Instagram bere nejvýš 20 slidů.
 
